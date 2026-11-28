@@ -1,6 +1,6 @@
 # Lion's Den 🦁
 
-**An unofficial daily Penn State trivia game.** Seven prompts a day, 25 seconds each. Obvious answers stay on the surface; rare ones dig you down through the steam tunnels and limestone toward the Lion's Den.
+**An unofficial daily Penn State trivia game.** Seven prompts a day, 25 seconds each. Every answer walks your lion across a pixel campus: obvious answers barely get you out of the dorms; rare ones carry you past the HUB, Pattee Library, Old Main, the Creamery and Beaver Stadium to the summit of Mount Nittany.
 
 > Unofficial fan project. Not affiliated with, endorsed by, or sponsored by The Pennsylvania State University. All artwork is original and generic: no university logos, seals, wordmarks or official marks.
 
@@ -17,7 +17,7 @@ Built on [OpenKrillion](https://github.com/VulcanEon/openkrillion.com-service) (
 | 🏛️ Alumni | 85 | Deep knowledge |
 | 🦁 Legend | 100 | The one hand-picked gem per prompt |
 
-Every point digs 10 ft. A perfect 700 reaches 7,000 ft. You get one daily dig, plus unlimited practice digs, a local logbook, streak-unlocked dig buddies, and a shareable result.
+Every point is 10 steps along the route. A perfect 700 reaches the Mount Nittany summit at 7,000 steps. The route and its stops are defined in `STOPS` in `public/campus.mjs`. You get one daily walk, plus unlimited practice walks, a local logbook, streak-unlocked walking buddies, and a shareable result.
 
 ## Run locally
 

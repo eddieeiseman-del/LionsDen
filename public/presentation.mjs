@@ -6,7 +6,7 @@ export const iconFor = tier => ({ krillion: 'lion-gold', plankton: 'backpack', t
 export const tierImage = (tier, cls = '') => tier ? `<img class="${cls}" src="/assets/${iconFor(tier)}.svg" alt="" width="24" height="24">` : '<span class="miss-icon">⬛</span>';
 const logDepth={plankton:8,tooclever:18,schooler:36,rare:60,deepcut:82,krillion:97};
 export function diveChart(results, escape) {
-  return `<div class="dive-chart" role="img" aria-label="Seven answer scores, zero at ground level and 100 at the deepest point">${[0,25,50,75,100].map(n=>`<div class="chart-grid" style="top:${n}%"><span>${n===0?'0':'−'+n}</span></div>`).join('')}<div class="dive-columns">${results.map((r,i)=>`<div class="dive-column" title="Round ${i+1}: ${escape(r.answer||'miss')}, ${r.score} points" style="--drop:${logDepth[r.tier]??3}%;--delay:${i*90}ms;--dot-color:${TIERS[r.tier]?.color||'#3d4f73'}"><div class="dive-stem"></div><div class="dive-dot">${tierImage(r.tier)}</div><span>${i+1}</span></div>`).join('')}</div></div>`;
+  return `<div class="dive-chart" role="img" aria-label="Seven answer scores, zero at the dorms and 100 at the farthest point">${[0,25,50,75,100].map(n=>`<div class="chart-grid" style="top:${n}%"><span>${n===0?'0':'−'+n}</span></div>`).join('')}<div class="dive-columns">${results.map((r,i)=>`<div class="dive-column" title="Round ${i+1}: ${escape(r.answer||'miss')}, ${r.score} points" style="--drop:${logDepth[r.tier]??3}%;--delay:${i*90}ms;--dot-color:${TIERS[r.tier]?.color||'#3d4f73'}"><div class="dive-stem"></div><div class="dive-dot">${tierImage(r.tier)}</div><span>${i+1}</span></div>`).join('')}</div></div>`;
 }
 // Smoothed density derives solely from this site's own completed daily games.
 export function distributionChart(dist, score, population) {

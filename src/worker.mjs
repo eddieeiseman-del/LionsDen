@@ -50,11 +50,11 @@ async function api(request, env, url) {
   if (request.method === 'GET' && path === '/api/health') return json({ ok: true, name: SITE.name, database: !!(await env.DB.prepare('SELECT 1 AS ok').first()) });
   if (request.method === 'GET' && path === '/api/state') {
     const run = await ownRun(env, url.searchParams.get('run'), player);
-    return run ? json(await state(env, run)) : fail('Dig not found on this browser.', 404);
+    return run ? json(await state(env, run)) : fail('Walk not found on this browser.', 404);
   }
   if (request.method === 'GET' && path === '/api/review') {
     const run = await ownRun(env, url.searchParams.get('run'), player);
-    if (!run?.completed) return fail('Finish your dig before opening the answer sheet.', 403);
+    if (!run?.completed) return fail('Finish your walk before opening the answer sheet.', 403);
     const puzzle = puzzleFor(run.date);
     const population = (await env.DB.prepare("SELECT r.id,SUM(a.score) AS score FROM runs r JOIN answers a ON a.run_id=r.id WHERE r.date=? AND r.mode='daily' AND r.completed=1 GROUP BY r.id").bind(run.date).all()).results;
     const own = await state(env, run);
@@ -82,7 +82,7 @@ async function api(request, env, url) {
   }
   if (path === '/api/pause') {
     const run = await ownRun(env,data.runId,player);
-    if (!run) return fail('Dig not found.',404);
+    if (!run) return fail('Walk not found.',404);
     if (data.paused === true && !run.completed && run.round_start !== null && !run.paused_at && Date.now() <= run.round_start + ROUND_MS) {
       await env.DB.prepare('UPDATE runs SET paused_at=? WHERE id=? AND paused_at IS NULL').bind(Date.now(),run.id).run();
     } else if (data.paused === false && run.paused_at) {
@@ -92,15 +92,15 @@ async function api(request, env, url) {
   }
   if (path === '/api/next') {
     const run = await ownRun(env, data.runId, player);
-    if (!run) return fail('Dig not found.',404);
-    if (run.paused_at) return fail('Close the menu to resume your dig.',409);
+    if (!run) return fail('Walk not found.',404);
+    if (run.paused_at) return fail('Close the menu to resume your walk.',409);
     if (!run.completed && run.round_start === null) await env.DB.prepare('UPDATE runs SET round_start=? WHERE id=? AND round_start IS NULL AND completed=0').bind(Date.now()+PREVIEW_MS,run.id).run();
     return json(await state(env, await ownRun(env,run.id,player)));
   }
   if (path === '/api/answer') {
     const run = await ownRun(env,data.runId,player);
-    if (!run) return fail('Dig not found.',404);
-    if (run.paused_at) return fail('Close the menu to resume your dig.',409);
+    if (!run) return fail('Walk not found.',404);
+    if (run.paused_at) return fail('Close the menu to resume your walk.',409);
     if (run.completed || run.round_start === null || data.round !== run.next_round) return json({ state: await state(env, run), alreadyScored: true });
     if (Date.now() < run.round_start && env.LOCAL_DEVELOPMENT !== 'true') return fail('The answer window has not opened yet.',409);
     const puzzle = puzzleFor(run.date), prompt = puzzle.prompts[run.next_round];

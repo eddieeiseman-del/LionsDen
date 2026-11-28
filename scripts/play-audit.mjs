@@ -40,8 +40,8 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 800 }], ['mo
     }
     if (round === 0) { await page.waitForTimeout(25); await page.screenshot({ path: `${out}/${label}-3-plunge.png` }); }
     await waitPhase(page, ['landed']);
-    await page.waitForTimeout(150);
-    if (round === 0 || round === 3) await page.screenshot({ path: `${out}/${label}-5-landed-${want}.png` });
+    await page.waitForTimeout(1200);
+    if (round === 0 || round === 3 || round === 4) await page.screenshot({ path: `${out}/${label}-5-landed-${want}.png` });
     await page.click('#next-btn', { force: true });
   }
   await waitPhase(page, ['done']);

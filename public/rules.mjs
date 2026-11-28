@@ -4,15 +4,15 @@ export const TIERS = {
   tooclever: { name: 'Overthinker', score: 15, emoji: '🤓', color: '#ff9f43', blurb: 'The “obscure” answer half the class thought of.' },
   schooler: { name: 'Upperclass', score: 30, emoji: '📚', color: '#4f8dff', blurb: 'Solid. You know your way around.' },
   rare: { name: "Dean's List", score: 60, emoji: '🎓', color: '#7fe0ff', blurb: 'An uncommon answer. Nice pull.' },
-  deepcut: { name: 'Alumni', score: 85, emoji: '🏛️', color: '#a98bff', blurb: 'True deep knowledge. Few dig this far.' },
-  krillion: { name: 'Legend', score: 100, emoji: '🦁', color: '#ffd166', blurb: 'The designated gem. Straight to the den.' },
+  deepcut: { name: 'Alumni', score: 85, emoji: '🏛️', color: '#a98bff', blurb: 'True deep knowledge. Few get this far.' },
+  krillion: { name: 'Legend', score: 100, emoji: '🦁', color: '#ffd166', blurb: 'The designated gem. Straight up the mountain.' },
 };
 export const BANDS = [
-  { min: 0, max: 150, tier: 'plankton', name: 'Freshman', text: 'Still on the quad. Plenty of ground below.' },
-  { min: 151, max: 250, tier: 'schooler', name: 'Upperclass', text: 'Down in the steam tunnels.' },
-  { min: 251, max: 350, tier: 'rare', name: "Dean's List", text: 'Into the limestone. Nice.' },
-  { min: 351, max: 449, tier: 'deepcut', name: 'Alumni', text: 'Seriously deep dig.' },
-  { min: 450, max: 700, tier: 'krillion', name: 'Legend', text: "You found the Lion's Den. Absurd." },
+  { min: 0, max: 150, tier: 'plankton', name: 'Freshman', text: 'Barely left the dorms.' },
+  { min: 151, max: 250, tier: 'schooler', name: 'Upperclass', text: 'Made it past the HUB.' },
+  { min: 251, max: 350, tier: 'rare', name: "Dean's List", text: 'Old Main is in sight. Nice.' },
+  { min: 351, max: 449, tier: 'deepcut', name: 'Alumni', text: 'You earned a Creamery stop.' },
+  { min: 450, max: 700, tier: 'krillion', name: 'Legend', text: 'Stadium and beyond. Absurd.' },
 ];
 export const ROUND_MS = 25000;
 export const PREVIEW_MS = 3000;
@@ -52,5 +52,5 @@ export function matchAnswer(input, answers) {
 }
 export function shareText(day, results, { name = "Lion's Den", url = '' } = {}) {
   const score = results.reduce((s, r) => s + r.score, 0);
-  return `${name} #${day} 🦁\n${score}/700 · ${(score * 10).toLocaleString('en-US')} ft deep\n${results.map(r => TIERS[r.tier]?.emoji || '⬛').join('')}${url ? '\n' + url : ''}`;
+  return `${name} #${day} 🦁\n${score}/700 · ${(score * 10).toLocaleString('en-US')} steps\n${results.map(r => TIERS[r.tier]?.emoji || '⬛').join('')}${url ? '\n' + url : ''}`;
 }

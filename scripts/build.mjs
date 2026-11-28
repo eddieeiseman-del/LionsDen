@@ -31,7 +31,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><d
 <text x="600" y="160" text-anchor="middle" font-family="monospace" font-size="96" font-weight="bold" letter-spacing="6" fill="#ffffff">${name}</text>
 <text x="600" y="214" text-anchor="middle" font-family="monospace" font-size="26" letter-spacing="8" fill="#0b2350">${SITE.tagline}</text>
 <text x="600" y="420" text-anchor="middle" font-family="monospace" font-size="28" fill="#e9f1ff">Daily Penn State trivia · 7 prompts · 25 seconds</text>
-<rect x="330" y="470" width="540" height="70" fill="#0b2350" stroke="#9fc4f0" stroke-width="3"/><text x="600" y="515" text-anchor="middle" font-family="monospace" font-size="28" letter-spacing="5" fill="#ffffff">▼ START DIGGING ▼</text>
+<rect x="330" y="470" width="540" height="70" fill="#0b2350" stroke="#9fc4f0" stroke-width="3"/><text x="600" y="515" text-anchor="middle" font-family="monospace" font-size="28" letter-spacing="5" fill="#ffffff">▶ START WALKING ▶</text>
 <text x="600" y="600" text-anchor="middle" font-family="monospace" font-size="16" letter-spacing="2" fill="#7f9cc8">Unofficial fan game · not affiliated with Penn State</text></svg>`;
 await sharp(Buffer.from(og)).png().toFile('public/assets/og.png');
 console.log(`Built ${Object.keys(sprites).length} pixel sprites, icons, font and share image.`);
