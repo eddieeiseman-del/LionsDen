@@ -58,7 +58,7 @@ See [QUESTIONS-REVIEW.md](QUESTIONS-REVIEW.md) for the answers worth fact-checki
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create lions-den`
-3. Copy `wrangler.jsonc` to `wrangler.production.jsonc` (git-ignored). Set a Worker `name`, the new `database_id`, `SITE_URL` to your real URL, and `LOCAL_DEVELOPMENT` to `"false"`.
+3. Copy `wrangler.jsonc` to `wrangler.production.jsonc` (git-ignored). Set a Worker `name`, the new `database_id`, `SITE_URL` to your real URL, and `LOCAL_DEVELOPMENT` to `"false"`. You can drop the `assets` block: `npm run build` embeds `public/` into the Worker (`src/assets.generated.mjs`), so the deploy is a single upload.
 4. Set `launchDate` in `src/config.mjs` to the day you go live, and optionally `repository` to your GitHub URL.
 5. Apply the database migrations, then deploy:
 

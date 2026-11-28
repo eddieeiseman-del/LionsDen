@@ -133,6 +133,13 @@ async function api(request, env, url) {
   }
   return fail('Unknown endpoint.',404);
 }
+// Production serves public/ from files embedded at build time (see scripts/build.mjs).
+async function embedded(path) {
+  const { FILES } = await import('./assets.generated.mjs');
+  const file = FILES[path];
+  if (!file) return new Response('Not found', { status: 404 });
+  return new Response(Uint8Array.from(atob(file[1]), c => c.charCodeAt(0)), { headers: { 'Content-Type': file[0] } });
+}
 const html = body => ({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
 export default {
   async fetch(request,env,ctx) {
@@ -144,7 +151,7 @@ export default {
       if (['/privacy','/about'].includes(url.pathname)) return headers(new Response(request.method==='HEAD'?null:infoPage(url.pathname,env),html()));
       if (url.pathname === '/robots.txt') return headers(new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`,{headers:{'Content-Type':'text/plain; charset=utf-8'}}));
       if (url.pathname === '/sitemap.xml') return headers(new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/privacy'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}}));
-      const asset = await env.ASSETS.fetch(request);
+      const asset = env.ASSETS ? await env.ASSETS.fetch(request) : await embedded(url.pathname);
       return headers(asset, asset.ok ? { 'Cache-Control': url.pathname.endsWith('.woff2') ? 'public, max-age=31536000, immutable' : 'public, max-age=300' } : {});
     } catch (e) { console.error('Request failed:',e.message); return headers(fail('Something went wrong. Please retry.',503)); }
   },
