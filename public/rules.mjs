@@ -14,6 +14,19 @@ export const BANDS = [
   { min: 351, max: 449, tier: 'deepcut', name: 'Alumni', text: 'You earned a Creamery stop.' },
   { min: 450, max: 700, tier: 'krillion', name: 'Legend', text: 'Stadium and beyond. Absurd.' },
 ];
+// The campus route (in steps; score × 10). Shared by the scene and the leaderboard.
+export const STOPS = [
+  { at: 0, name: 'The Dorms', kind: 'dorms' },
+  { at: 1000, name: 'HUB-Robeson Center', kind: 'hub' },
+  { at: 2000, name: 'Pattee Library', kind: 'library' },
+  { at: 3000, name: 'Old Main', kind: 'oldmain' },
+  { at: 3550, name: 'Lion Shrine', kind: 'shrine' },
+  { at: 4000, name: 'Berkey Creamery', kind: 'creamery' },
+  { at: 5000, name: 'Beaver Stadium', kind: 'stadium' },
+  { at: 6000, name: 'Mount Nittany Trailhead', kind: 'trailhead' },
+  { at: 7000, name: 'Mount Nittany Summit', kind: 'summit' },
+];
+export const stopFor = steps => [...STOPS].reverse().find(s => steps >= s.at) || STOPS[0];
 export const ROUND_MS = 25000;
 export const PREVIEW_MS = 3000;
 export const ROUNDS = 7;

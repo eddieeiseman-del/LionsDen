@@ -1,7 +1,7 @@
 import { SITE } from './config.mjs';
 import { homePage, infoPage } from './html.mjs';
 import { BANK } from './puzzles.mjs';
-import { TIERS, normalize, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS } from '../public/rules.mjs';
+import { TIERS, normalize, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
 
 const cache = new Map();
 const json = (data, status = 200, extra = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...extra } });
@@ -44,6 +44,43 @@ async function limit(env, request, player) {
   if (count.count === 1) await env.DB.prepare('DELETE FROM rate_limits WHERE window<?').bind(window - 5).run();
   return count.count <= 100;
 }
+
+// --- Players: nicknames for the leaderboard, sync codes for other devices ---
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => { const s = [...crypto.getRandomValues(new Uint8Array(10))].map(x => CODE_CHARS[x % CODE_CHARS.length]).join(''); return s.slice(0, 5) + '-' + s.slice(5); };
+export const normalizeCode = v => { const s = String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 10 ? s.slice(0, 5) + '-' + s.slice(5) : null; };
+const BLOCKED = /(fuck|shit|cunt|nigg|fag|bitch|whore|slut|rape|nazi|hitler|kike|spic|chink|retard|cock|pussy|penis|vagina|porn|dick)/i;
+export function cleanName(value) {
+  const name = String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (!/^[A-Za-z0-9 _.'-]{2,16}$/.test(name) || BLOCKED.test(name.replace(/[^a-z]/gi, ''))) return null;
+  return name;
+}
+async function profile(env, player) {
+  let row = await env.DB.prepare('SELECT * FROM players WHERE id=?').bind(player).first();
+  for (let i = 0; !row && i < 3; i++) {
+    await env.DB.prepare('INSERT OR IGNORE INTO players(id,code,created_at) VALUES(?,?,?)').bind(player, newCode(), Date.now()).run();
+    row = await env.DB.prepare('SELECT * FROM players WHERE id=?').bind(player).first();
+  }
+  return row;
+}
+async function me(env, player) {
+  const row = await profile(env, player);
+  const history = (await env.DB.prepare("SELECT r.id AS runId,r.date,r.mode,COALESCE(SUM(a.score),0) AS score FROM runs r LEFT JOIN answers a ON a.run_id=r.id WHERE r.player=? AND r.completed=1 GROUP BY r.id ORDER BY r.date DESC,r.created_at DESC LIMIT 400").bind(player).all()).results;
+  return { player: true, nickname: row.nickname || null, code: row.code, history: history.map(h => ({ ...h, dayNumber: dayNumberFor(h.date) })) };
+}
+const cookie = (id, url) => `ld_player=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${url.protocol === 'https:' ? '; Secure' : ''}`;
+const board = (rows, player) => rows.map((r, i) => ({ rank: i + 1, name: r.nickname, score: r.score, stop: stopFor(r.score * 10).name, ...(r.date ? { date: r.date } : {}), you: r.player === player }));
+async function leaderboard(env, date, player) {
+  const finishers = (await env.DB.prepare("SELECT COUNT(*) AS n FROM runs WHERE date=? AND mode='daily' AND completed=1").bind(date).first()).n;
+  const today = (await env.DB.prepare("SELECT p.nickname,r.player,SUM(a.score) AS score,MAX(a.created_at) AS finished FROM runs r JOIN answers a ON a.run_id=r.id JOIN players p ON p.id=r.player WHERE r.date=? AND r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL GROUP BY r.id ORDER BY score DESC,finished ASC LIMIT 25").bind(date).all()).results;
+  const best = (await env.DB.prepare("SELECT p.nickname,r.player,r.date,SUM(a.score) AS score FROM runs r JOIN answers a ON a.run_id=r.id JOIN players p ON p.id=r.player WHERE r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL GROUP BY r.id ORDER BY score DESC,r.date ASC LIMIT 300").bind().all()).results;
+  const seen = new Set(), allTime = best.filter(r => !seen.has(r.player) && seen.add(r.player)).slice(0, 25);
+  return { date, finishers, today: board(today, player), allTime: board(allTime, player) };
+}
+async function answerShare(env, date, round, answer) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN a.answer=? THEN 1 ELSE 0 END) AS same FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' AND a.round=?").bind(answer, date, round).first();
+  return row?.total ? { percent: Math.round((row.same || 0) / row.total * 100), same: row.same || 0, total: row.total } : null;
+}
 async function api(request, env, url) {
   const date = etDate(), path = url.pathname, player = playerId(request);
   if (request.method === 'GET' && path === '/api/today') return json(promptDTO(puzzleFor(date)));
@@ -61,8 +98,13 @@ async function api(request, env, url) {
     const others = population.filter(p => p.id !== run.id);
     const dist = Array.from({ length: 71 }, () => 0);
     others.forEach(p => dist[Math.min(70, Math.floor(p.score / 10))]++);
-    return json({ prompts: puzzle.prompts.map(p => ({ ...p, answers: p.answers.map(a => ({ ...a, score: TIERS[a.tier].score })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 5 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
+    const said = (await env.DB.prepare("SELECT a.round,a.answer,COUNT(*) AS n FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' GROUP BY a.round,a.answer").bind(run.date).all()).results;
+    const totals = Array(7).fill(0); said.forEach(x => totals[x.round] += x.n);
+    const pct = (round, answer) => { const n = said.find(x => x.round === round && x.answer === answer)?.n || 0; return totals[round] ? Math.round(n / totals[round] * 100) : null; };
+    return json({ prompts: puzzle.prompts.map((p, round) => ({ ...p, players: totals[round], answers: p.answers.map(a => ({ ...a, score: TIERS[a.tier].score, percent: pct(round, a.answer) })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 2 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
   }
+  if (request.method === 'GET' && path === '/api/me') return json(player ? await me(env, player) : { player: false });
+  if (request.method === 'GET' && path === '/api/leaderboard') return json(await leaderboard(env, date, player));
   if (request.method !== 'POST') return fail('Unknown endpoint.', 404);
   if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) return fail('Cross-origin requests are not accepted.', 403);
   if (Number(request.headers.get('Content-Length') || 0) > 8000) return fail('Request is too large.', 413);
@@ -78,7 +120,7 @@ async function api(request, env, url) {
       await env.DB.prepare('INSERT OR IGNORE INTO runs(id,player,date,mode,round_start,created_at) VALUES(?,?,?,?,?,?)').bind(rid, id, date, mode, Date.now() + PREVIEW_MS, Date.now()).run();
       run = mode === 'daily' ? await env.DB.prepare("SELECT * FROM runs WHERE player=? AND date=? AND mode='daily'").bind(id,date).first() : await ownRun(env,rid,id);
     }
-    return json(await state(env, run), 200, { 'Set-Cookie': `ld_player=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${url.protocol === 'https:' ? '; Secure' : ''}` });
+    return json(await state(env, run), 200, { 'Set-Cookie': cookie(id, url) });
   }
   if (path === '/api/pause') {
     const run = await ownRun(env,data.runId,player);
@@ -120,7 +162,21 @@ async function api(request, env, url) {
     ]);
     const fresh = await state(env, await ownRun(env,run.id,player));
     const accepted = fresh.results.find(r => r.round === result.round);
-    return json({ result: { ...result, ...accepted }, state: fresh });
+    const share = accepted?.answer ? await answerShare(env, run.date, result.round, accepted.answer) : null;
+    return json({ result: { ...result, ...accepted, share }, state: fresh });
+  }
+  if (path === '/api/me/name') {
+    if (!player) return fail('Play a round first.', 403);
+    const nickname = cleanName(data.nickname);
+    if (!nickname) return fail('Use 2–16 letters or numbers, and keep it friendly.');
+    await profile(env, player);
+    await env.DB.prepare('UPDATE players SET nickname=? WHERE id=?').bind(nickname, player).run();
+    return json(await me(env, player));
+  }
+  if (path === '/api/me/restore') {
+    const code = normalizeCode(data.code), row = code && await env.DB.prepare('SELECT id FROM players WHERE code=?').bind(code).first();
+    if (!row) return fail('That code didn’t match. Check it and try again.', 404);
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie(row.id, url) });
   }
   if (path === '/api/feedback') {
     if (!player) return fail('Play a round first.',403);

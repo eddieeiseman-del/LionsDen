@@ -19,6 +19,13 @@ Built on [OpenKrillion](https://github.com/VulcanEon/openkrillion.com-service) (
 
 Every point is 10 steps along the route. A perfect 700 reaches the Mount Nittany summit at 7,000 steps. The route and its stops are defined in `STOPS` in `public/campus.mjs`. You get one daily walk, plus unlimited practice walks, a local logbook, streak-unlocked walking buddies, and a shareable result.
 
+## Leaderboard, percentiles and sync codes
+
+- After each answer the card shows what share of today's walkers gave the same answer; the answer sheet shows it for every answer, and the results show "farther than X% of walkers today" once 2+ others have finished.
+- Finishers can add a nickname (2–16 letters/numbers, with a basic bad-word filter) to appear on **Today** and **All-time best** boards (menu → Leaderboard).
+- Each player gets a sync code in the Logbook. Entering it on another device moves that logbook and streak over. Treat it like a password.
+- To remove an inappropriate nickname: `npx wrangler d1 execute lions-den --remote --config wrangler.production.jsonc --command "UPDATE players SET nickname=NULL WHERE nickname='BadName'"`
+
 ## Run locally
 
 Node.js 22+ and npm.

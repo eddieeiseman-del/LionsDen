@@ -7,18 +7,8 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const mixHex=(a,b,t)=>{const x=hex(a),y=hex(b);return`rgb(${x.map((v,i)=>Math.round(mix(v,y[i],t))).join(',')})`;};
 function seed(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v);}
 
-// The route. A perfect 700 reaches the summit at 7,000 steps.
-export const STOPS=[
-  {at:0,name:'The Dorms',kind:'dorms'},
-  {at:1000,name:'HUB-Robeson Center',kind:'hub'},
-  {at:2000,name:'Pattee Library',kind:'library'},
-  {at:3000,name:'Old Main',kind:'oldmain'},
-  {at:3550,name:'Lion Shrine',kind:'shrine'},
-  {at:4000,name:'Berkey Creamery',kind:'creamery'},
-  {at:5000,name:'Beaver Stadium',kind:'stadium'},
-  {at:6000,name:'Mount Nittany Trailhead',kind:'trailhead'},
-  {at:7000,name:'Mount Nittany Summit',kind:'summit'},
-];
+import { STOPS } from './rules.mjs';
+export { STOPS };
 const CAPTIONS=[[500,'class starts in 5 minutes'],[1500,'the bus loop rumbles past'],[2500,'shortcut across the lawn'],[3300,'the bell tower chimes'],[4500,'brain freeze incoming'],[5500,'tailgate smoke on the breeze'],[6350,'the trail gets steep'],[6750,'almost to the overlook'],[7000,'the lion’s den — a perfect walk ends here']];
 // Sky through the day: morning at the dorms, golden hour by the stadium, sunset on the summit.
 const SKY=[[0,'#3f7fcf','#d8e9fb'],[3500,'#3b78c9','#cfe3f7'],[5200,'#4a68ad','#f4d6a6'],[7000,'#283b78','#f29b68']];

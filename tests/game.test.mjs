@@ -12,6 +12,7 @@ function database(){
   const db=new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0002_pause.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0003_players.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -104,4 +105,24 @@ test('pages carry the unofficial disclaimer, use original art and have no third-
   for(const path of ['/about','/privacy'])assert.ok(infoPage(path).includes('Not affiliated'));
   const s=service();const robots=await worker.fetch(new Request('http://localhost:3051/robots.txt'),s.env,{});assert.match(await robots.text(),/Sitemap: http:\/\/localhost:3051\/sitemap.xml/);
   const page=await worker.fetch(new Request('http://localhost:3051/'),s.env,{});assert.equal(page.status,200);assert.match(page.headers.get('Content-Type'),/text\/html/);s.env.DB.close();
+});
+test('leaderboard, nicknames, sync codes and answer shares',async()=>{
+  const s=service();const play=async(svc,answer)=>{let{body:g}=await svc.call('/api/start',{});const p=puzzleFor(g.date);let last;
+    for(let i=0;i<7;i++){last=await svc.call('/api/answer',{runId:g.runId,round:i,answer:answer(p.prompts[i]),confirm:true});if(i<6)await svc.call('/api/next',{runId:g.runId});}return last.body;};
+  // first player: all Legend answers
+  const first=await play(s,gem);assert.equal(first.state.score,700);assert.deepEqual(first.result.share,{percent:100,same:1,total:1});
+  assert.equal((await s.call('/api/me/name',{nickname:'fuck'})).status,400);
+  assert.equal((await s.call('/api/me/name',{nickname:'<b>x</b>'})).status,400);
+  const named=await s.call('/api/me/name',{nickname:'Eddie'});assert.equal(named.body.nickname,'Eddie');assert.match(named.body.code,/^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+  assert.equal(named.body.history.length,1);assert.equal(named.body.history[0].score,700);
+  // a second browser in the same database gives a common answer
+  const t=service();t.env.DB=s.env.DB;const second=await play(t,p=>p.answers.find(a=>a.tier==='plankton').answer);
+  assert.equal(second.result.share.total,2);
+  const board=(await t.call('/api/leaderboard')).body;assert.equal(board.finishers,2);assert.equal(board.today.length,1);assert.equal(board.today[0].name,'Eddie');assert.equal(board.today[0].stop,'Mount Nittany Summit');assert.equal(board.today[0].you,false);assert.ok(!JSON.stringify(board).includes('-4'));
+  const review=(await t.call('/api/review?run='+second.state.runId)).body;assert.equal(review.prompts[0].players,2);assert.equal(review.prompts[0].answers.find(a=>a.tier==='krillion').percent,50);
+  // restoring the code on the second browser switches it to Eddie's history
+  assert.equal((await t.call('/api/me/restore',{code:'AAAAA-AAAAA'})).status,404);
+  const restored=await t.call('/api/me/restore',{code:named.body.code.toLowerCase().replace('-',' ')});assert.equal(restored.status,200);
+  const meNow=(await t.call('/api/me')).body;assert.equal(meNow.nickname,'Eddie');assert.equal(meNow.history[0].score,700);
+  s.env.DB.close();
 });
