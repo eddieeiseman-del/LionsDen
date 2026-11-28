@@ -1,3 +1,4 @@
-未经用户明确批准，禁止开启 subagent。
-保留私有运维信息，不得发布凭证或玩家数据。
-运行 npm test、npm run build 和针对游戏流程的浏览器验收后再部署。
+- Keep private operational info out of the repo: never commit credentials, wrangler.production.jsonc, .dev.vars, SQLite files or player data.
+- Run `npm test`, `npm run build` and a browser playthrough (`scripts/play-audit.mjs`) before deploying.
+- Questions live in src/puzzles.mjs; keep exactly one krillion (Legend) answer per prompt.
+- Keep the art generic: no university logos, seals or official marks.

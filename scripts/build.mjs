@@ -1,28 +1,37 @@
-import { mkdir, writeFile, copyFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
 import sharp from 'sharp';
-import { shrimp, fish, squid, angler } from './pixel-art.mjs';
-import { siClaude, siPerplexity, siGooglegemini } from 'simple-icons';
-import { documents } from '../src/docs.mjs';
+import { lion, backpack, glasses, books, gradcap, column, paw } from './pixel-art.mjs';
 import { SITE } from '../src/config.mjs';
-import { homePage } from '../src/html.mjs';
 
-await mkdir('public/assets',{recursive:true});
-const sprite=shrimp();
-for(const[name,svg]of Object.entries({'krill':sprite,'krill-gold':shrimp('gold'),'evil':shrimp('evil'),'schooler':fish(),'tooclever':fish(true),'rare':squid(),'deepcut':angler()}))await writeFile('public/assets/'+name+'.svg',svg);
-await copyFile('node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2','public/assets/vt323-latin-400-normal.woff2');
-await copyFile('node_modules/@fontsource/vt323/LICENSE','public/assets/VT323-LICENSE.txt');
-for(const[name,icon]of [['claude',siClaude],['perplexity',siPerplexity],['gemini',siGooglegemini]])await writeFile(`public/assets/${name}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img"><title>${icon.title}</title><path fill="currentColor" d="${icon.path}"/></svg>`);
-for(const name of ['chatgpt','grok']){const text=await readFile(`public/assets/${name}.svg`,'utf8');if(!text.includes('<svg')||/<script|\bonload\s*=|\bonerror\s*=/.test(text))throw new Error('Invalid local icon: '+name);}
-for(const[size,name]of [[32,'favicon.png'],[180,'apple-touch-icon.png'],[256,'icon.png']]){
-  const bg=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size/6}" fill="#09192b"/></svg>`);
-  await sharp(bg).composite([{input:await sharp(Buffer.from(sprite)).resize(Math.floor(size*.8),Math.floor(size*.8),{kernel:'nearest'}).png().toBuffer(),gravity:'centre'}]).png().toFile('public/assets/'+name);
+await mkdir('public/assets', { recursive: true });
+const mascot = lion('cub');
+const sprites = {
+  'lion': mascot, 'lion-gold': lion('gold'), 'lion-snow': lion('snow'),
+  'backpack': backpack(), 'glasses': glasses(), 'books': books(), 'gradcap': gradcap(), 'column': column(), 'paw': paw(),
+};
+for (const [name, svg] of Object.entries(sprites)) await writeFile(`public/assets/${name}.svg`, svg);
+await copyFile('node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2', 'public/assets/vt323-latin-400-normal.woff2');
+await copyFile('node_modules/@fontsource/vt323/LICENSE', 'public/assets/VT323-LICENSE.txt');
+
+for (const [size, name] of [[32, 'favicon.png'], [180, 'apple-touch-icon.png'], [256, 'icon.png']]) {
+  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size / 6}" fill="#0b2350"/></svg>`);
+  const icon = await sharp(Buffer.from(mascot)).resize(Math.floor(size * .86), Math.floor(size * .86), { kernel: 'nearest' }).png().toBuffer();
+  await sharp(bg).composite([{ input: icon, gravity: 'centre' }]).png().toFile('public/assets/' + name);
 }
-const og=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#93d5e6"/><stop offset="1" stop-color="#dbf0f1"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1d5580"/><stop offset="1" stop-color="#050a14"/></linearGradient></defs><rect width="1200" height="630" fill="#050a14"/><path fill="url(#sky)" d="M0 0h1200v330H0z"/><path fill="url(#sea)" d="M0 320q150-12 300 0t300 0t300 0t300 0v310H0z"/><g fill="#fff" opacity=".75"><path d="M90 76h30V58h70V42h70v18h35v20h40v24H90zM860 60h40V42h80V26h50v18h40v24h50v22H860z"/></g><text x="598" y="213" text-anchor="middle" font-family="monospace" font-size="82" font-weight="bold" letter-spacing="4" fill="#ff5d8f">OPENKRILLION</text><text x="605" y="206" text-anchor="middle" font-family="monospace" font-size="82" font-weight="bold" letter-spacing="4" fill="#4de3ff">OPENKRILLION</text><text x="601" y="210" text-anchor="middle" font-family="monospace" font-size="82" font-weight="bold" letter-spacing="4" fill="#e8f1ff">OPENKRILLION</text><text x="600" y="275" text-anchor="middle" font-family="monospace" font-size="23" letter-spacing="7" fill="#258ca8">THE OPEN-SOURCE DAILY DIVE</text><text x="600" y="427" text-anchor="middle" font-family="monospace" font-size="25" fill="#d5e7f4">7 prompts · 25 seconds · think rare, dive deeper</text><rect x="300" y="480" width="600" height="67" fill="#101d33" stroke="#4de3ff" stroke-width="3"/><text x="600" y="524" text-anchor="middle" font-family="monospace" font-size="27" letter-spacing="5" fill="#e8f1ff">▼ BEGIN DESCENT ▼</text><text x="600" y="595" text-anchor="middle" font-family="monospace" font-size="17" letter-spacing="3" fill="#7d93b8">openkrillion.com · free to play · MIT source code</text></svg>`;
+
+// Share image: sky, a generic campus skyline, and the dig below.
+const name = SITE.name.toUpperCase().replace(/'/g, '&#39;');
+const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5f9fe0"/><stop offset="1" stop-color="#cfe4fb"/></linearGradient><linearGradient id="dirt" x2="0" y2="1"><stop stop-color="#3a2a1f"/><stop offset=".35" stop-color="#1e3159"/><stop offset="1" stop-color="#041433"/></linearGradient></defs>
+<rect width="1200" height="630" fill="#041433"/><path fill="url(#sky)" d="M0 0h1200v330H0z"/>
+<path fill="#8db3df" d="M0 300 L180 240 L330 205 L470 190 L560 205 L700 250 L860 270 L1200 255 V330 H0z"/>
+<g fill="#e9eff9"><rect x="120" y="250" width="150" height="80"/><rect x="175" y="196" width="40" height="60"/><path d="M168 196h54l-27-26z"/><rect x="880" y="262" width="230" height="68"/><path d="M870 262h250l-20-26H890z" fill="#c9d8ee"/></g>
+<g fill="#b9cbe6"><rect x="136" y="262" width="10" height="68"/><rect x="160" y="262" width="10" height="68"/><rect x="220" y="262" width="10" height="68"/><rect x="244" y="262" width="10" height="68"/></g>
+<rect y="326" width="1200" height="12" fill="#3f7d3a"/><path fill="url(#dirt)" d="M0 338h1200v292H0z"/>
+<text x="598" y="166" text-anchor="middle" font-family="monospace" font-size="96" font-weight="bold" letter-spacing="6" fill="#041433" opacity=".35">${name}</text>
+<text x="600" y="160" text-anchor="middle" font-family="monospace" font-size="96" font-weight="bold" letter-spacing="6" fill="#ffffff">${name}</text>
+<text x="600" y="214" text-anchor="middle" font-family="monospace" font-size="26" letter-spacing="8" fill="#0b2350">${SITE.tagline}</text>
+<text x="600" y="420" text-anchor="middle" font-family="monospace" font-size="28" fill="#e9f1ff">Daily Penn State trivia · 7 prompts · 25 seconds</text>
+<rect x="330" y="470" width="540" height="70" fill="#0b2350" stroke="#9fc4f0" stroke-width="3"/><text x="600" y="515" text-anchor="middle" font-family="monospace" font-size="28" letter-spacing="5" fill="#ffffff">▼ START DIGGING ▼</text>
+<text x="600" y="600" text-anchor="middle" font-family="monospace" font-size="16" letter-spacing="2" fill="#7f9cc8">Unofficial fan game · not affiliated with Penn State</text></svg>`;
 await sharp(Buffer.from(og)).png().toFile('public/assets/og.png');
-// Build snapshots document drift; HTTP routes use the same renderers and configuration.
-await mkdir('docs/generated',{recursive:true});
-for(const[path,body]of Object.entries(documents()))await writeFile('docs/generated/'+path.slice(1),body);
-const text=homePage().replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),words=text.match(/[A-Za-z]+(?:[’'-][A-Za-z]+)*/g)||[],count=words.filter(w=>w.toLowerCase()==='krillion').length;
-await writeFile('docs/build-report.json',JSON.stringify({name:SITE.name,words:words.length,krillion:count,density:count/words.length*100,documents:Object.keys(documents()),languages:SITE.languages},null,2)+'\n');
-console.log(`Built original pixel assets, font and five local AI icons. Homepage: ${words.length} words; krillion ${count} (${(100*count/words.length).toFixed(2)}%). Four documents synchronized.`);
-if(words.length<=1500||count/words.length<=.03)throw new Error('Homepage word count or keyword density below requested threshold');
+console.log(`Built ${Object.keys(sprites).length} pixel sprites, icons, font and share image.`);

@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import worker, { validateReference } from '../src/worker.mjs';
-import { DEMO } from '../src/demo.mjs';
+import worker, { puzzleFor, dayNumberFor } from '../src/worker.mjs';
+import { BANK } from '../src/puzzles.mjs';
 import { SITE } from '../src/config.mjs';
-import { documents, aiLinks } from '../src/docs.mjs';
 import { etDate, resetAt, normalize, matchAnswer, TIERS } from '../public/rules.mjs';
-import { homePage } from '../src/html.mjs';
+import { homePage, infoPage } from '../src/html.mjs';
 
 function database(){
   const db=new DatabaseSync(':memory:');
@@ -26,7 +25,7 @@ function database(){
   });
   return{prepare,async batch(statements){db.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}},close:()=>db.close()};
 }
-function service(){const env={DB:database(),BUCKET:{put:async()=>{},get:async()=>null},LOCAL_DEVELOPMENT:'true',REFERENCE_SYNC:'false',ASSETS:{fetch:async()=>new Response('not found',{status:404})}};let cookie='';return{env,async call(path,data,extra={}){const r=await worker.fetch(new Request('http://localhost:3051'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json','Cookie':cookie,...extra}}),...(data===undefined?{headers:{Cookie:cookie,...extra}}:{})}),env,{});if(r.headers.get('Set-Cookie'))cookie=r.headers.get('Set-Cookie').split(';')[0];return{status:r.status,body:await r.json()}},cookie:()=>cookie};}
+function service(){const env={DB:database(),LOCAL_DEVELOPMENT:'true',ASSETS:{fetch:async()=>new Response('not found',{status:404})}};let cookie='';return{env,async call(path,data,extra={}){const r=await worker.fetch(new Request('http://localhost:3051'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json','Cookie':cookie,...extra}}),...(data===undefined?{headers:{Cookie:cookie,...extra}}:{})}),env,{});if(r.headers.get('Set-Cookie'))cookie=r.headers.get('Set-Cookie').split(';')[0];return{status:r.status,body:await r.json()}},cookie:()=>cookie};}
 
 test('New York reset follows DST rather than device midnight',()=>{
   assert.equal(etDate(Date.parse('2026-10-17T03:59:59Z')),'2026-10-16');
@@ -34,25 +33,39 @@ test('New York reset follows DST rather than device midnight',()=>{
   assert.equal(new Date(resetAt('2026-10-17')).toISOString(),'2026-10-18T04:00:00.000Z');
   assert.equal(new Date(resetAt('2026-12-17')).toISOString(),'2026-12-18T05:00:00.000Z');
 });
-test('answer matching normalizes accents, uses known aliases and avoids short fuzzy guesses',()=>{
-  assert.equal(normalize('São Tomé & Príncipe'),'saotomeandprincipe');
-  assert.equal(matchAnswer('mashed',DEMO.prompts[0].answers).answer,'Mashed potatoes');
-  assert.equal(matchAnswer('Yttrum',DEMO.prompts[3].answers).correction,true);
-  assert.equal(matchAnswer('xyz',DEMO.prompts[3].answers),null);
-  assert.equal(matchAnswer('zzzzzzzzzz',DEMO.prompts[0].answers),null);
+const gem=prompt=>prompt.answers.find(a=>a.tier==='krillion').answer;
+test('answer matching normalizes punctuation, uses aliases and avoids short fuzzy guesses',()=>{
+  assert.equal(normalize('Bill O’Brien & Co.'),'billobrienandco');
+  const coaches=BANK[1][1].answers;
+  assert.equal(matchAnswer('JoePa',coaches).answer,'Joe Paterno');
+  assert.equal(matchAnswer('joepa',coaches).correction,true);
+  assert.equal(matchAnswer('Hoskns',coaches).answer,'George Hoskins');
+  assert.equal(matchAnswer('xyz',coaches),null);
+  const greek=BANK[2][5].answers;assert.equal(matchAnswer('Xi',greek).tier,'krillion');assert.equal(matchAnswer('Xo',greek),null);
 });
-test('reference import validates date, question identity and tier whitelist',()=>{
-  const date='2026-10-17';const today={date,dayNumber:94,prompts:DEMO.prompts.map(({id,text})=>({id,text}))},reveal={date,prompts:structuredClone(DEMO.prompts)};
-  assert.equal(validateReference(today,reveal,date).prompts.length,7);
-  assert.throws(()=>validateReference(today,{...reveal,date:'2026-10-18'},date));
-  reveal.prompts[0].text='Different question';assert.throws(()=>validateReference(today,reveal,date));
+test('question bank: 7 prompts a day, one Legend each, known tiers, no ambiguous aliases',()=>{
+  assert.ok(BANK.length>=7);const ids=new Set();
+  for(const day of BANK){assert.equal(day.length,7);for(const p of day){
+    assert.ok(!ids.has(p.id));ids.add(p.id);assert.ok(p.text.length>8);
+    assert.equal(p.answers.filter(a=>a.tier==='krillion').length,1,p.id+' needs exactly one Legend');
+    const seen=new Map();
+    for(const a of p.answers){assert.ok(TIERS[a.tier],p.id+' tier '+a.tier);
+      for(const w of [a.answer,...a.aliases]){const k=normalize(w);assert.ok(k,p.id+' empty answer');if(seen.has(k))assert.equal(seen.get(k),a.answer,`${p.id}: "${w}" is shared by two answers`);seen.set(k,a.answer);}
+      assert.equal(matchAnswer(a.answer,p.answers)?.answer,a.answer,`${p.id}: "${a.answer}" does not match itself`);}
+  }}
+});
+test('days rotate from the launch date and wrap around the bank',()=>{
+  assert.equal(dayNumberFor(SITE.launchDate),1);
+  const d=new Date(SITE.launchDate+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+BANK.length);const wrap=d.toISOString().slice(0,10);
+  assert.equal(dayNumberFor(wrap),BANK.length+1);
+  assert.equal(puzzleFor(wrap).prompts,BANK[0]);
+  assert.equal(puzzleFor('2020-01-01').dayNumber,1);
 });
 test('seven rounds are scored on server; retries cannot duplicate points; other browsers cannot read the run',async()=>{
-  const s=service();let{body:game}=await s.call('/api/start',{});const id=game.runId;
-  const correction=await s.call('/api/answer',{runId:id,round:0,answer:'mashed'});assert.equal(correction.body.correction,'Mashed potatoes');
+  const s=service();let{body:game}=await s.call('/api/start',{});const id=game.runId;const puzzle=puzzleFor(game.date);
   const rejected=await s.call('/api/answer',{runId:id,round:0,answer:'zzzzzzzzzz'});assert.equal(rejected.body.rejected,true);
   for(let i=0;i<7;i++){
-    const answer=DEMO.prompts[i].answers.find(a=>a.tier==='krillion').answer;
+    const answer=gem(puzzle.prompts[i]);
     const result=await s.call('/api/answer',{runId:id,round:i,answer,confirm:true,score:99999});assert.equal(result.status,200);assert.equal(result.body.result.score,TIERS.krillion.score);game=result.body.state;
     const duplicate=await s.call('/api/answer',{runId:id,round:i,answer});assert.equal(duplicate.body.alreadyScored,true);assert.equal(duplicate.body.state.results.length,i+1);
     if(i<6){const n=await s.call('/api/next',{runId:id});assert.equal(n.body.round,i+1);}
@@ -60,9 +73,13 @@ test('seven rounds are scored on server; retries cannot duplicate points; other 
   assert.equal(game.score,700);assert.equal(game.completed,true);
   const same=await s.call('/api/start',{});assert.equal(same.body.runId,id);
   const review=await s.call('/api/review?run='+id);assert.equal(review.status,200);assert.equal(review.body.betterThan,null);assert.equal(review.body.population,0);
+  assert.equal(review.body.prompts[0].answers[0].tier,'krillion');
   const other=service();const missing=await other.call('/api/state?run='+id);assert.equal(missing.status,404);
   const csrf=await s.call('/api/start',{}, {Origin:'https://evil.example'});assert.equal(csrf.status,403);
   s.env.DB.close();other.env.DB.close();
+});
+test('the prompt list sent before play never includes answers',async()=>{
+  const s=service();const{body}=await s.call('/api/today');assert.equal(body.prompts.length,7);assert.ok(!JSON.stringify(body).includes('"answers"'));s.env.DB.close();
 });
 test('review stays locked, pause is server-side and practice is separate',async()=>{
   const s=service();const{body:g}=await s.call('/api/start',{});
@@ -77,23 +94,14 @@ test('expired server windows cannot score late answers or be revived by pausing'
   s.env.LOCAL_DEVELOPMENT='false';
   await s.env.DB.prepare('UPDATE runs SET round_start=? WHERE id=?').bind(Date.now()-30000,g.runId).run();
   const paused=await s.call('/api/pause',{runId:g.runId,paused:true});assert.equal(paused.body.pausedAt,null);
-  const late=await s.call('/api/answer',{runId:g.runId,round:0,answer:'Pommes soufflées',confirm:true,timeout:true});
+  const late=await s.call('/api/answer',{runId:g.runId,round:0,answer:gem(puzzleFor(g.date).prompts[0]),confirm:true,timeout:true});
   assert.equal(late.body.result.score,0);assert.equal(late.body.state.round,1);s.env.DB.close();
 });
-test('four docs share product facts, full composes all three, config mutations propagate without private keys',()=>{
-  const a=documents();assert.equal(Object.keys(a).length,4);
-  for(const key of ['/llms.txt','/pricing.md','/models.md'])assert.ok(a['/llms-full.txt'].includes(a[key]));
-  const changed=structuredClone(SITE);changed.price.amount=7;changed.price.label='Test pricing';changed.features.push('Isolated capability test');changed.secret='DO_NOT_LEAK';
-  const b=documents(changed);assert.ok(b['/pricing.md'].includes('7 USD'));assert.ok(b['/models.md'].includes('Isolated capability test'));assert.ok(b['/llms-full.txt'].includes('Test pricing'));assert.ok(!JSON.stringify(b).includes('DO_NOT_LEAK'));
-});
-test('five AI destinations share one localized prompt, canonical docs and native link safety',()=>{
-  for(const lang of SITE.languages){const links=aiLinks(lang);assert.equal(links.length,5);const q=links.map(a=>new URL(a.href).searchParams.get('q'));assert.equal(new Set(q).size,1);assert.ok(q[0].includes(SITE.origin+'/llms-full.txt'));assert.ok(q[0].includes(lang==='zh'?'用中文回答':'answer in English'));assert.equal(new URL(links.find(a=>a.name==='Google AI Mode').href).searchParams.get('udm'),'50');const html=homePage(lang);assert.ok(html.includes('noopener noreferrer nofollow'));assert.ok(html.includes('original-footer'));assert.ok(html.includes('AI &amp; Agent Docs'));}
-});
-test('SSR SEO exposes an expandable guide, correct canonical and no crawler-specific cloaking',()=>{
-  const html=homePage();assert.ok(html.includes('<h1 aria-label="Krillion Game'));assert.ok(html.includes('<details id="guide"'));assert.ok(html.includes('https://openkrillion.com/assets/og.png'));
-  const text=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),words=text.match(/[A-Za-z]+(?:[’'-][A-Za-z]+)*/g),density=words.filter(w=>w.toLowerCase()==='krillion').length/words.length;
-  assert.ok(words.length>1500);assert.ok(density>.03);assert.ok(!html.includes('googlebot'));
-});
-test('public docs GET and HEAD are readable UTF-8 and not SPA HTML',async()=>{
-  const s=service();for(const path of Object.keys(documents()))for(const method of ['GET','HEAD']){const r=await worker.fetch(new Request('http://localhost:3051'+path,{method}),s.env,{});assert.equal(r.status,200);assert.match(r.headers.get('Content-Type'),/text\/plain; charset=utf-8/);const body=await r.text();if(method==='HEAD')assert.equal(body,'');else{assert.ok(body.startsWith('# OpenKrillion'));assert.ok(!body.includes('<!doctype html>'));}}s.env.DB.close();
+test('pages carry the unofficial disclaimer, use original art and have no third-party scripts',async()=>{
+  const html=homePage();assert.ok(html.includes('Not affiliated with'));assert.ok(html.includes('/assets/lion.svg'));assert.ok(!/<script[^>]+src="https?:/.test(html));
+  assert.ok(!/krillion\.io\/api|llms\.txt|plausible|googletagmanager|clarity\.ms/.test(html));
+  assert.ok(homePage({SITE_URL:'https://game.example'}).includes('https://game.example/assets/og.png'));
+  for(const path of ['/about','/privacy'])assert.ok(infoPage(path).includes('Not affiliated'));
+  const s=service();const robots=await worker.fetch(new Request('http://localhost:3051/robots.txt'),s.env,{});assert.match(await robots.text(),/Sitemap: http:\/\/localhost:3051\/sitemap.xml/);
+  const page=await worker.fetch(new Request('http://localhost:3051/'),s.env,{});assert.equal(page.status,200);assert.match(page.headers.get('Content-Type'),/text\/html/);s.env.DB.close();
 });

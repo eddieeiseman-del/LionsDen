@@ -1,88 +1,82 @@
-# OpenKrillion 🦐
+# Lion's Den 🦁
 
-An independent, open-source daily rare-answer trivia game. Play at **[openkrillion.com](https://openkrillion.com)**.
+**An unofficial daily Penn State trivia game.** Seven prompts a day, 25 seconds each. Obvious answers stay on the surface; rare ones dig you down through the steam tunnels and limestone toward the Lion's Den.
 
-Seven prompts, 25 seconds each. Familiar answers float; rare answers descend. This release includes the home scene, all seven rounds, answer correction and rejection, six rarity tiers, animated descent, synthesized audio, surfacing, results, answer review, sharing, practice, settings, dive buddies, and a browser logbook.
+> Unofficial fan project. Not affiliated with, endorsed by, or sponsored by The Pennsylvania State University. All artwork is original and generic: no university logos, seals, wordmarks or official marks.
 
-**Source:** [openkrillion.com-service](https://github.com/VulcanEon/openkrillion.com-service). Application code and original procedural assets are MIT licensed. This project is independent of, and not affiliated with, [krillion.io](https://krillion.io). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the separate treatment of reference data, fonts, and provider icons.
+Built on [OpenKrillion](https://github.com/VulcanEon/openkrillion.com-service) (MIT). Not affiliated with krillion.io.
+
+## How it plays
+
+| Tier | Points | Meaning |
+|---|---|---|
+| 🎒 Freshman | 10 | The answer everyone blurts out |
+| 🤓 Overthinker | 15 | The "obscure" answer half the class thought of |
+| 📚 Upperclass | 30 | Solid |
+| 🎓 Dean's List | 60 | Uncommon |
+| 🏛️ Alumni | 85 | Deep knowledge |
+| 🦁 Legend | 100 | The one hand-picked gem per prompt |
+
+Every point digs 10 ft. A perfect 700 reaches 7,000 ft. You get one daily dig, plus unlimited practice digs, a local logbook, streak-unlocked dig buddies, and a shareable result.
 
 ## Run locally
 
-Use Node.js 24 or newer and npm. No cloud account, API key, AI model, or production database is needed for the sample game.
+Node.js 22+ and npm.
 
 ```sh
-git clone https://github.com/VulcanEon/openkrillion.com-service.git
-cd openkrillion.com-service
 npm ci
 npm run build
 npm run db:local
 npm run dev
 ```
 
-Open `http://localhost:3051`. Wrangler runs a local Worker, SQLite-backed D1, and local R2 emulation. Their data stays in the ignored `.wrangler/` folder. The zero database identifier in `wrangler.jsonc` is deliberately a placeholder; local development works with it.
+Open http://localhost:3051.
 
-The included independent sample bank is small and visibly labeled. Production can synchronize the current reference day's publicly exposed prompts and prepared answer tiers; these snapshots and production player records are **not** distributed with this repository. No player answers are sent to the reference service. If the reference is unavailable for a new day, a labeled sample bank keeps the game playable. This dependency can be disabled with `REFERENCE_SYNC=false`.
+## Edit the questions
 
-## Architecture
+Everything lives in **`src/puzzles.mjs`**. Each day is 7 prompts; each prompt lists answers by tier:
 
-```text
-Browser: canvas ocean + HTML game + Web Audio
-                 |
-                 v
-Cloudflare Worker: server timing, matching, scoring, ownership
-       |                       |
-       v                       v
- D1 / local SQLite        private R2
- puzzles, runs, answers    snapshots + public asset namespace
+```js
+q('Name a Penn State football head coach', {
+  plankton: ['Joe Paterno|Paterno|JoePa', 'James Franklin|Franklin'],
+  schooler: ['Bill O\'Brien|OBrien'],
+  krillion: ['George Hoskins|Hoskins#Penn State\'s first football coach, back in 1892.'],
+}),
 ```
 
-The server owns the score and round deadline. The essential `ok_player` cookie is HttpOnly, SameSite=Lax, and Secure over HTTPS. Answers are hidden until the dive is completed. Daily results and practice are separate; population comparisons use this service's completed daily dives, not the original game's player statistics. A small timed-submission network grace period does not allow late manual requests to revive a round.
+- `Answer|alias|alias` lists what players might type. Matching ignores case, spaces and punctuation, and offers a correction for small typos.
+- `#text` adds a quip shown when someone lands that answer.
+- Exactly **one** `krillion` (Legend) answer per prompt.
+- Don't give two answers the same alias (e.g. a bare last name shared by two players). `npm test` catches this.
+- Add a day by appending another `day(...)` block. Days rotate in order from `launchDate` in `src/config.mjs` and wrap around when they run out. **There are 7 days now, so they repeat weekly until you add more.**
 
-`src/config.mjs` holds public product facts. The Worker renders `/llms.txt`, `/pricing.md`, `/models.md`, and `/llms-full.txt` from those same facts; `npm run build` also generates matching checked-in documentation snapshots. There are no AI models, paid plans, credits, subscriptions, account login, or multiplayer in this release.
+Run `npm test` after editing. It validates every prompt.
 
-The homepage includes a native, accessible expandable guide with over 1,500 English words. Its content is delivered in the initial HTML to every visitor. English and Chinese help/AI prompts are available through `?lang=en` and `?lang=zh`; game questions and the long reference guide currently remain English. Five local brand icons open public product questions in ChatGPT, Claude, Perplexity, Google AI Mode, and Grok. Opening a provider link does not guarantee its answer or a citation.
+See [QUESTIONS-REVIEW.md](QUESTIONS-REVIEW.md) for the answers worth fact-checking before launch.
 
-## Deploy your own copy
+## Deploy (Cloudflare, free tier)
 
-1. Run `npx wrangler login` in your own Cloudflare account.
-2. Create resources: `npx wrangler d1 create YOUR_DATABASE` and `npx wrangler r2 bucket create YOUR_BUCKET`.
-3. Copy `wrangler.jsonc` to the ignored `wrangler.production.jsonc`. Set a unique Worker name, your database ID/name, bucket name, account ID, and `SITE_URL`. Set `LOCAL_DEVELOPMENT=false`.
-4. Add your custom domain, or a zone route such as `example.com/*` when that host already has proxied DNS records. Keep a `www` redirect if used. Set `workers_dev` as desired.
-5. Update `src/config.mjs`, canonical URLs in `src/worker.mjs`, and public brand/guide copy for your own domain. The supplied code describes the deployed OpenKrillion site.
-6. Optional runtime variables: `GA4_ID`, `CLARITY_ID`, `BING_VERIFY`, `GSC_VERIFY`. The supplied production Plausible public script URL is in `src/config.mjs`; replace it with your own site's script. Analytics only load on the configured production hostname, are disabled for automated browser runs, and never receive raw answers through custom events.
-7. Apply migrations and publish:
+1. `npx wrangler login`
+2. `npx wrangler d1 create lions-den`
+3. Copy `wrangler.jsonc` to `wrangler.production.jsonc` (git-ignored). Set a Worker `name`, the new `database_id`, `SITE_URL` to your real URL, and `LOCAL_DEVELOPMENT` to `"false"`.
+4. Set `launchDate` in `src/config.mjs` to the day you go live, and optionally `repository` to your GitHub URL.
+5. Apply the database migrations, then deploy:
 
 ```sh
 npm run db:remote
 npm run deploy
 ```
 
-To enable reference synchronization, set `REFERENCE_SYNC=true`; the first request for a new day can synchronize and cache its validated snapshot. Optional cron entries `5 4 * * *` and `5 5 * * *` cover New York midnight in both DST seasons. The date validator prevents mixing prompts and answer lists from different days.
-
-For an optional authenticated manual refresh, set `ADMIN_TOKEN` using `npx wrangler secret put ADMIN_TOKEN --config wrangler.production.jsonc`, then POST `/api/admin/sync` with its Bearer token. This endpoint is unavailable when the secret is unset. Never commit tokens, `.dev.vars`, production binding configuration, SQLite files, or bucket dumps.
-
-The R2 bucket remains private. Only objects under `assets/` can be served through `/media/assets/...`; puzzle snapshots are not exposed by that route. The build supplies static OG/favicon assets. If using R2 for a share image, upload `public/assets/og.png` to your bucket's `assets/og.png` key with `Content-Type: image/png`.
-
-## Validation
+## Checks
 
 ```sh
 npm test
-npm run build
 npm run check
-node scripts/browser-audit.mjs http://localhost:3051 output/playwright/audit
-npm run test:audio
-npm run test:mobile
-npm run test:art
+node scripts/play-audit.mjs http://localhost:3051 output/screens
 ```
 
-The art audit samples five depth zones and all six outcome effects on desktop and mobile. Companion SVGs are generated from original pixel geometry in `scripts/pixel-art.mjs`; scenery is drawn and cached by `public/seascape.mjs`, without downloading any reference artwork at build or runtime. The mobile flow audit runs all seven rounds at 390×844 and checks a long question at 390×480 before restoring the viewport. The audio audit renders synthesized cues through OfflineAudioContext, checks envelopes, clipping, mute and countdown timing, and writes WAV samples under ignored `output/audio/`. The visual fidelity pass and remaining differences are recorded in [docs/fidelity-audit.md](docs/fidelity-audit.md).
+`npm test` covers server scoring, duplicate protection, deadlines, pause/resume and question-bank integrity. `npm run check` scans for committed secrets. `scripts/play-audit.mjs` plays a full game in Chromium at desktop and phone sizes and saves screenshots. Set `CHROME_PATH` if Playwright's bundled browser isn't installed.
 
-The unit/integration suite runs against an in-memory SQLite D1 adapter, including seven-round server scoring, duplicate protection, ownership, CSRF checks, deadline expiry, pause/resume, reference validation, DST rollover, and the documentation/SEO contract. Browser validation uses installed Google Chrome (`channel: chrome`) and covers desktop/mobile, correction/rejection, seven rounds, results/review/share, reload, Chinese AI prompts, and a short mobile viewport. Install Chrome or change the browser channel for your environment. Production browser audits use practice mode to avoid contaminating daily population statistics.
+## Architecture
 
-Run artifacts are generated under ignored `output/`. `render_game_to_text()` exposes readable UI state; `advanceTime(ms)` is available only in local development for animation checks. Production timers use server deadlines.
-
-## Project scope and fidelity
-
-This is a working reconstruction of the classic seven-question experience, not the original source code. The ocean, boat, pixel buddies, UI, and sounds are independently implemented. Animation curves, sounds, art details, aliases, and changing reference data may differ. Archive/themed packs, original player distributions, and paid features are outside this release. A title or screenshot similarity is not a claim of pixel-perfect equivalence.
-
-Contributions and bug reports are welcome through this repository. Please avoid including credentials or private player data in issues.
+Cloudflare Worker (server-side timing, matching and scoring) + D1/SQLite (runs and answers) + a canvas scene and Web Audio in the browser. No accounts, analytics or third-party scripts. A random HttpOnly cookie resumes your game.

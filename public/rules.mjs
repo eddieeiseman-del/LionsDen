@@ -1,17 +1,18 @@
+// Tier ids are kept from the original engine (plankton … krillion); only names, art and colours change.
 export const TIERS = {
-  plankton: { name: 'Plankton', score: 10, emoji: '🫧', color: '#8fa3c4', blurb: 'The answer everyone blurts out.' },
-  tooclever: { name: 'Too Clever', score: 15, emoji: '🤡', color: '#ff9f43', blurb: 'The obscure answer the whole school thought of.' },
-  schooler: { name: 'Schooler', score: 30, emoji: '🐟', color: '#4de3ff', blurb: 'Solid — swims with the school.' },
-  rare: { name: 'Rare', score: 60, emoji: '🦑', color: '#ff5252', blurb: 'An uncommon answer. Nice pull.' },
-  deepcut: { name: 'Deep Cut', score: 85, emoji: '🏮', color: '#9d7bff', blurb: 'True obscurity. Few go this deep.' },
-  krillion: { name: 'One in a Krillion', score: 100, emoji: '🌟', color: '#ffd166', blurb: 'The designated gem. Trench floor.' },
+  plankton: { name: 'Freshman', score: 10, emoji: '🎒', color: '#9fb2cf', blurb: 'The answer everyone blurts out.' },
+  tooclever: { name: 'Overthinker', score: 15, emoji: '🤓', color: '#ff9f43', blurb: 'The “obscure” answer half the class thought of.' },
+  schooler: { name: 'Upperclass', score: 30, emoji: '📚', color: '#4f8dff', blurb: 'Solid. You know your way around.' },
+  rare: { name: "Dean's List", score: 60, emoji: '🎓', color: '#7fe0ff', blurb: 'An uncommon answer. Nice pull.' },
+  deepcut: { name: 'Alumni', score: 85, emoji: '🏛️', color: '#a98bff', blurb: 'True deep knowledge. Few dig this far.' },
+  krillion: { name: 'Legend', score: 100, emoji: '🦁', color: '#ffd166', blurb: 'The designated gem. Straight to the den.' },
 };
 export const BANDS = [
-  { min: 0, max: 150, tier: 'plankton', name: 'Plankton', text: 'Plenty of ocean left down there.' },
-  { min: 151, max: 250, tier: 'schooler', name: 'Schooler', text: 'Swimming with the school.' },
-  { min: 251, max: 350, tier: 'rare', name: 'Rare', text: 'Below the thermocline. Nice.' },
-  { min: 351, max: 449, tier: 'deepcut', name: 'Deep cut', text: 'Seriously deep dive.' },
-  { min: 450, max: 700, tier: 'krillion', name: 'One in a krillion', text: 'Trench dweller. Absurd.' },
+  { min: 0, max: 150, tier: 'plankton', name: 'Freshman', text: 'Still on the quad. Plenty of ground below.' },
+  { min: 151, max: 250, tier: 'schooler', name: 'Upperclass', text: 'Down in the steam tunnels.' },
+  { min: 251, max: 350, tier: 'rare', name: "Dean's List", text: 'Into the limestone. Nice.' },
+  { min: 351, max: 449, tier: 'deepcut', name: 'Alumni', text: 'Seriously deep dig.' },
+  { min: 450, max: 700, tier: 'krillion', name: 'Legend', text: "You found the Lion's Den. Absurd." },
 ];
 export const ROUND_MS = 25000;
 export const PREVIEW_MS = 3000;
@@ -41,8 +42,7 @@ export function distance(a, b, limit = Infinity) {
 export function matchAnswer(input, answers) {
   const key = normalize(input);
   if (!key || key.length > 256) return null;
-  const commonAliases = { mashedpotatoes: ['mashed', 'mash'], frenchfries: ['fries'], bakedpotato: ['baked potato', 'jacket potato'] };
-  const entries = answers.flatMap(a => [a.answer, ...(a.aliases || []), ...(commonAliases[normalize(a.answer)] || [])].map(word => ({ word, a, key: normalize(word) })));
+  const entries = answers.flatMap(a => [a.answer, ...(a.aliases || [])].map(word => ({ word, a, key: normalize(word) })));
   const exact = entries.find(e => e.key === key);
   if (exact) return { ...exact.a, correction: key !== normalize(exact.a.answer) };
   const allowance = key.length < 4 ? 0 : key.length < 8 ? 1 : 2;
@@ -50,7 +50,7 @@ export function matchAnswer(input, answers) {
   if (candidates.length && (!candidates[1] || candidates[0].d < candidates[1].d || candidates[0].a.answer === candidates[1].a.answer)) return { ...candidates[0].a, correction: true };
   return null;
 }
-export function shareText(day, results) {
+export function shareText(day, results, { name = "Lion's Den", url = '' } = {}) {
   const score = results.reduce((s, r) => s + r.score, 0);
-  return `OpenKrillion #${day} 🦐\n${score}/700 · ${score * 10}m\n${results.map(r => TIERS[r.tier]?.emoji || '⬛').join('')}\nhttps://openkrillion.com`;
+  return `${name} #${day} 🦁\n${score}/700 · ${(score * 10).toLocaleString('en-US')} ft deep\n${results.map(r => TIERS[r.tier]?.emoji || '⬛').join('')}${url ? '\n' + url : ''}`;
 }

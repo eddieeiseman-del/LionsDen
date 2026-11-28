@@ -1,14 +1,13 @@
+// Public product facts. Change `origin` to your deployed URL.
 export const SITE = {
-  name: 'OpenKrillion', origin: 'https://openkrillion.com',
-  repository: 'https://github.com/VulcanEon/openkrillion.com-service',
-  description: 'Play Krillion online with OpenKrillion, an independent open-source daily trivia game. Seven prompts, 25 seconds each. Think rare, dive deeper, and share your score.',
-  title: 'Krillion Game — Play Free Daily Trivia | OpenKrillion',
-  languages: ['en', 'zh'], gameplayLanguage: 'en',
-  price: { amount: 0, currency: 'USD', label: 'Free to play', checkout: false },
-  rounds: 7, previewSeconds: 3, answerSeconds: 25, maxScore: 700, metresPerPoint: 10,
-  models: [], credits: false, accounts: false,
-  modes: ['daily', 'practice'],
-  features: ['Daily seven-prompt trivia', 'Practice dives', 'Six rarity tiers', 'Typo correction with confirmation', 'Animated ocean descent', 'Synthesized sound effects', 'Score and depth report', 'Answer review', 'Local history and streaks', 'Shareable results', 'Low-power and colorblind modes'],
-  analytics: { plausible: 'https://analytics.howtosurvive.ai/js/pa-TN8noFWTdpdOXZHfj4hrX.js' },
+  name: "Lion's Den",
+  tagline: 'THE DAILY DIG',
+  origin: 'https://lionsden.example.com',
+  repository: '',
+  description: "Lion's Den is an unofficial Penn State daily trivia game. Seven prompts, 25 seconds each. Rare answers dig deeper.",
+  title: "Lion's Den — Daily Penn State Trivia",
+  disclaimer: 'An unofficial fan project. Not affiliated with, endorsed by, or sponsored by The Pennsylvania State University.',
+  // Day 1 of the rotation. Each later date advances one day through src/puzzles.mjs and wraps around.
+  launchDate: '2026-11-28',
+  rounds: 7, previewSeconds: 3, answerSeconds: 25, maxScore: 700, feetPerPoint: 10,
 };
-export const publicConfig = site => ({ name: site.name, origin: site.origin, repository: site.repository, price: site.price, rounds: site.rounds, previewSeconds: site.previewSeconds, answerSeconds: site.answerSeconds, maxScore: site.maxScore, metresPerPoint: site.metresPerPoint, models: site.models, credits: site.credits, accounts: site.accounts, modes: site.modes, features: site.features, languages: site.languages, gameplayLanguage: site.gameplayLanguage });

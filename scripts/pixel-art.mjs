@@ -1,4 +1,5 @@
-// Original, reproducible pixel illustrations. No sampled reference pixels or external image inputs.
+// Original, reproducible pixel illustrations for Lion's Den. Generic shapes only:
+// no sampled pixels, external images, or university logos/marks.
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
 const hash=(x,y)=>{const n=Math.sin(x*31.7+y*83.9)*48731.5;return n-Math.floor(n)};
@@ -12,29 +13,92 @@ class Pixels{
  curve(a,b,c,d,col,width=1){const ps=[];for(let i=0;i<=60;i++){const t=i/60,q=1-t;ps.push([q*q*q*a[0]+3*q*q*t*b[0]+3*q*t*t*c[0]+t*t*t*d[0],q*q*q*a[1]+3*q*q*t*b[1]+3*q*t*t*c[1]+t*t*t*d[1]])}this.line(ps,col,width)}
  svg(){let body='';for(let y=0;y<64;y++)for(let x=0;x<64;){const c=this.p[y][x];let end=x+1;while(end<64&&this.p[y][end]===c)end++;if(c)body+=`<path fill="${c}" d="M${x} ${y}h${end-x}v1H${x}z"/>`;x=end}return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">${body}</svg>`}
 }
-export function shrimp(kind='red'){
- const p=new Pixels(),gold=kind==='gold',white=kind==='evil';
- const hi=gold?[255,224,96]:white?[248,248,255]:[255,64,111],lo=gold?[208,92,3]:white?[114,130,162]:[192,0,55],edge=gold?'#ab4e09':white?'#6b7796':'#940b43',pink=gold?'#ffd151':white?'#f3f4ff':'#ff245f';
- p.curve([25,29],[5,21],[18,6],[35,6],pink);p.curve([25,27],[13,18],[20,11],[40,11],pink);p.curve([25,30],[15,25],[20,16],[32,18],pink);
- p.poly([[24,26],[33,24],[41,28],[45,35],[44,43],[40,49],[34,53],[26,54],[20,52],[17,48],[18,44],[23,44],[26,48],[31,48],[34,44],[33,39],[28,37],[23,34],[18,32]],edge);
- for(const[x,y,rx,ry]of[[35,31,8,7],[38,37,7,7],[37,43,7,6],[32,48,7,5],[25,49,6,4]])p.oval(x,y,rx,ry,hi,lo);
- p.curve([39,30],[32,30],[31,33],[34,35],edge);p.curve([43,37],[38,36],[35,36],[34,38],edge);p.curve([41,44],[37,42],[35,42],[33,44],edge);p.line([[29,48],[31,51],[34,51]],edge);
- p.oval(25,30,7,4,hi,lo);p.poly([[22,29],[15,26],[18,30],[14,31],[23,34]],pink);p.oval(24,28,2,2,gold?'#f8d35c':'#f86c78');p.rect(24,28,1,2,'#191326');
- for(const[x,y]of[[27,34],[30,35],[33,36]])p.curve([x,y],[x-2,y+3],[x-4,y+6],[x-4,y+8],pink);
- p.line([[22,33],[17,35],[14,34]],pink);p.line([[23,32],[18,32],[17,30]],pink);
- p.poly([[23,47],[18,43],[17,46],[20,50],[16,48],[16,51],[21,53],[26,51]],pink);p.line([[18,46],[21,49],[24,50]],rgb(hi));
- // Curved witch hat, separate from the shell palette.
- p.poly([[25,24],[29,16],[36,12],[40,13],[45,17],[45,20],[41,17],[37,18],[35,24],[44,28],[43,30],[32,28],[24,25]],'#1b0a25');
- p.poly([[27,24],[30,17],[37,14],[40,14],[43,17],[39,16],[36,18],[35,25]],(x,y)=>rgb(mix([85,21,76],[30,9,37],Math.min(1,(x-27)/18+(y-16)/30))));
- p.line([[26,23],[33,26],[42,28]],'#c67122',2);p.line([[33,25],[33,27],[35,28],[36,25],[34,24],[33,25]],'#ffce43');p.line([[24,24],[33,28],[44,30]],'#200b2e');
+
+const PALETTES={
+ cub:{mane:[[196,108,38],[120,56,18]],maneEdge:'#5c2a0c',face:[[247,206,140],[214,154,84]],muzzle:'#fff1d6',ear:'#e7a868',nose:'#7a3b2a',eye:'#1c1020'},
+ gold:{mane:[[255,214,92],[214,120,10]],maneEdge:'#9a5508',face:[[255,236,160],[240,190,70]],muzzle:'#fff6d4',ear:'#ffc94a',nose:'#a2501a',eye:'#3a1e04'},
+ snow:{mane:[[244,248,255],[150,182,226]],maneEdge:'#5d7fb3',face:[[255,255,255],[206,222,244]],muzzle:'#ffffff',ear:'#c9dbf5',nose:'#1e407c',eye:'#041433'},
+};
+// Front-facing cartoon lion cub. kind: 'cub' | 'gold' | 'snow'
+export function lion(kind='cub'){
+ const p=new Pixels(),c=PALETTES[kind];
+ // Jagged mane: a ring of tufts behind a main oval.
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=32+Math.cos(a)*21,y=33+Math.sin(a)*20;p.oval(x,y,7,7,c.maneEdge)}
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x=32+Math.cos(a)*20,y=33+Math.sin(a)*19;p.oval(x,y,6,6,c.mane[0],c.mane[1])}
+ p.oval(32,33,21,20,c.mane[0],c.mane[1]);
+ // Ears
+ for(const x of[18,46]){p.oval(x,17,7,7,c.maneEdge);p.oval(x,17,6,6,c.ear);p.oval(x,18,3,3,kind==='snow'?'#9fbbe6':'#c46a4a')}
+ // Face
+ p.oval(32,35,15,14,c.face[0],c.face[1]);
+ // Brows/fur tuft on forehead
+ p.poly([[29,21],[32,26],[35,21],[33,23],[32,20],[31,23]],c.mane[1].map?rgb(c.mane[1]):c.mane[1]);
+ // Eyes with highlights
+ for(const x of[25,36]){p.rect(x,30,3,4,c.eye);p.put(x+1,30,'#ffffff')}
+ // Muzzle + nose + mouth
+ p.oval(29,41,5,4,c.muzzle);p.oval(35,41,5,4,c.muzzle);
+ p.poly([[29,37],[35,37],[33,40],[31,40]],c.nose);
+ p.line([[32,40],[32,42]],c.nose);p.line([[29,44],[31,43],[32,42],[33,43],[35,44]],c.nose);
+ // Whisker dots & cheeks
+ for(const[x,y]of[[26,41],[25,43],[38,41],[39,43]])p.put(x,y,c.nose);
+ p.rect(21,38,3,2,kind==='snow'?'#c9dbf5':'#f3a07c');p.rect(41,38,3,2,kind==='snow'?'#c9dbf5':'#f3a07c');
+ // Chin
+ p.oval(32,47,4,2,c.muzzle);
  return p.svg();
 }
-export function fish(orange=false){const p=new Pixels(),hi=orange?[255,172,67]:[74,229,255],lo=orange?[174,62,10]:[0,116,168],edge=orange?'#a54c17':'#076184';
- p.poly([[25,27],[30,19],[35,18],[38,20],[34,25],[36,28]],edge);p.poly([[26,26],[30,21],[35,20],[33,25]],rgb(hi));
- p.poly([[37,32],[48,23],[49,27],[48,44],[43,42],[37,38]],edge);p.poly([[38,33],[47,27],[46,41],[39,37]],rgb(lo));p.line([[43,30],[46,28],[46,39]],rgb(hi),2);
- p.oval(28,34,17,9,hi,lo);p.oval(17,34,7,6,hi,lo);p.poly([[25,42],[28,48],[34,47],[36,43]],edge);p.line([[28,44],[30,46],[34,45]],rgb(hi),2);
- p.line([[26,30],[25,35],[27,39]],orange?'#ffdcbb':'#5de8fc');p.line([[28,33],[30,36],[28,39]],orange?'#ffe7c9':'#22b5d8',2);
- if(orange)for(const x of[19,33])p.poly([[x,27],[x+3,28],[x+3,41],[x,41]],'#fff0d1');
- p.rect(16,32,2,2,'#041c27');p.put(16,32,'#daffff');p.line([[11,36],[14,36]],edge);return p.svg();}
-export function squid(){const p=new Pixels();for(let i=0;i<6;i++){const x=29+(i-2)*1.3;p.curve([x,35],[x-5+i*2,22],[10+i*8,15],[15+i*6,5+i%2*2],'#f52d50',1+(i%3===0?1:0))}p.poly([[27,32],[35,32],[39,39],[35,52],[32,58],[28,53],[24,42]],'#b51037');p.oval(31,41,5,10,[255,72,58],[219,8,43]);p.poly([[27,44],[23,49],[27,53]],'#ec1644');p.poly([[35,44],[39,49],[35,53]],'#ec1644');p.rect(29,36,1,2,'#ffb143');p.rect(34,36,1,2,'#ffb143');p.line([[31,40],[31,47]],'#ff6f30');return p.svg()}
-export function angler(){const p=new Pixels();p.curve([34,29],[32,9],[17,9],[14,25],'#12354b',2);p.curve([33,28],[31,12],[19,12],[16,24],'#2b536a');p.oval(14,25,3,3,[255,255,255],[198,230,242]);p.poly([[25,28],[34,20],[38,23],[38,28],[43,32],[50,25],[50,42],[42,40],[38,45],[25,47],[16,43],[14,36],[18,31]],'#071320');p.oval(30,35,14,11,[44,75,99],[9,26,46]);p.poly([[18,33],[24,29],[28,34],[29,43],[22,45],[16,42],[15,37]],'#030812');p.poly([[23,31],[27,34],[25,36],[24,33],[22,38],[21,34],[19,39],[18,35]],'#afbbc8');p.poly([[17,40],[19,41],[20,38],[22,43],[24,39],[26,43]],'#768da3');p.rect(31,29,2,2,'#040d16');p.put(31,29,'#5a8a9b');for(let i=0;i<12;i++)p.rect(31+i%4*3,33+Math.floor(i/4)*3,2,2,i%2?'#152b42':'#263f55');return p.svg()}
+// Freshman: a navy backpack with white trim.
+export function backpack(){
+ const p=new Pixels();
+ p.line([[24,16],[26,9],[38,9],[40,16]],'#4f86d8',3);
+ p.poly([[16,20],[48,20],[50,54],[14,54]],'#08183a');
+ p.poly([[18,21],[46,21],[48,52],[16,52]],(x,y)=>rgb(mix([42,84,156],[16,42,96],(x-16)/40+(y-21)/90)));
+ p.rect(18,21,28,3,'#4f86d8');
+ p.poly([[22,34],[42,34],[43,50],[21,50]],'#0d2a63');p.poly([[23,35],[41,35],[42,48],[22,48]],'#1d4a95');
+ p.rect(22,34,21,2,'#eaf2ff');p.rect(31,37,3,2,'#ffd166');
+ p.rect(20,24,2,26,'#eaf2ff');p.rect(42,24,2,26,'#eaf2ff');
+ return p.svg();
+}
+// Overthinker: oversized round glasses with tape on the bridge.
+export function glasses(){
+ const p=new Pixels(),frame='#3b1d05',lens=[[255,236,200],[255,190,120]];
+ for(const x of[19,45]){p.oval(x,33,13,12,frame);p.oval(x,33,10,9,lens[0],lens[1]);p.rect(x-6,27,4,2,'#ffffff');p.rect(x-7,29,2,2,'#ffffff')}
+ p.rect(30,30,4,4,frame);p.rect(29,29,6,6,'#f4f0e4');p.line([[29,30],[34,34]],'#cfc6ae');p.line([[29,34],[34,30]],'#cfc6ae');
+ p.line([[6,31],[2,27]],frame,2);p.line([[58,31],[62,27]],frame,2);
+ return p.svg();
+}
+// Upperclass: a stack of three textbooks.
+export function books(){
+ const p=new Pixels();
+ const book=(x,y,w,h,cover,spine,band)=>{p.rect(x,y,w,h,spine);p.rect(x+1,y+1,w-2,h-2,cover);p.rect(x+w-5,y+1,4,h-2,'#f4f1e6');for(let i=y+2;i<y+h-1;i+=2)p.rect(x+w-5,i,4,1,'#d8d2bf');p.rect(x+4,y+Math.floor(h/2)-1,w-12,2,band)};
+ book(10,44,44,10,'#1e4fa0','#0a1f4a','#eaf2ff');
+ book(14,34,38,10,'#eef3ff','#7f93b8','#1e407c');
+ book(8,24,42,10,'#5ab0ff','#1a5c9a','#ffffff');
+ p.rect(14,16,30,4,'#ffd166');p.poly([[44,16],[49,18],[44,20]],'#f2b8a0');p.rect(10,16,4,4,'#ff8fa3');
+ return p.svg();
+}
+// Dean's List: a mortarboard with a gold tassel.
+export function gradcap(){
+ const p=new Pixels();
+ p.poly([[18,34],[46,34],[45,46],[32,50],[19,46]],'#0a1430');p.poly([[20,35],[44,35],[43,44],[32,48],[21,44]],'#1b2a55');
+ p.poly([[4,26],[32,14],[60,26],[32,38]],'#050b1e');p.poly([[7,26],[32,16],[57,26],[32,35]],(x,y)=>rgb(mix([52,74,128],[14,26,62],(y-16)/20)));
+ p.line([[10,26],[32,17]],'#8aa6dc');
+ p.rect(31,24,3,3,'#ffd166');p.line([[33,26],[48,30],[52,38]],'#ffd166',2);
+ p.poly([[49,38],[55,38],[56,48],[48,48]],'#ffbf3c');for(let x=49;x<56;x+=2)p.rect(x,46,1,4,'#e59a10');
+ return p.svg();
+}
+// Alumni: a classical stone column (generic, not any specific building).
+export function column(){
+ const p=new Pixels(),stone=[[245,242,236],[176,166,206]];
+ p.rect(14,8,36,5,'#8f84b8');p.rect(15,9,34,3,'#f1eee8');
+ p.oval(20,15,5,3,stone[0],stone[1]);p.oval(44,15,5,3,stone[0],stone[1]);p.rect(18,13,28,5,'#e7e3dc');
+ p.rect(20,18,24,34,'#a99fd0');
+ for(let x=21;x<43;x+=4){p.rect(x,18,3,34,(x/4)%2?'#f2efe9':'#e2ddd3');p.rect(x+3,18,1,34,'#b8b0d6')}
+ p.rect(16,52,32,4,'#8f84b8');p.rect(17,52,30,3,'#ece8e1');p.rect(12,56,40,4,'#7d72a8');p.rect(13,56,38,3,'#dcd6cc');
+ return p.svg();
+}
+// A small paw print used in celebration effects.
+export function paw(color='#ffd166',edge='#b9770a'){
+ const p=new Pixels();
+ p.oval(32,40,13,11,edge);p.oval(32,40,11,9,color);
+ for(const[x,y]of[[17,26],[27,18],[37,18],[47,26]]){p.oval(x,y,6,7,edge);p.oval(x,y,4,5,color)}
+ return p.svg();
+}
