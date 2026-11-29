@@ -1,17 +1,22 @@
-// Original, reproducible pixel illustrations for Lion's Den. Generic shapes only:
+// Original, reproducible illustrations for Lion's Den. Generic shapes only:
 // no sampled pixels, external images, or university logos/marks.
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
 const hash=(x,y)=>{const n=Math.sin(x*31.7+y*83.9)*48731.5;return n-Math.floor(n)};
+// Draws with smooth vector shapes on a 64-unit grid (same coordinates the old pixel grid used).
+let gid=0;
 class Pixels{
- constructor(){this.p=Array.from({length:64},()=>Array(64).fill(null))}
- put(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&x<64&&y>=0&&y<64)this.p[y][x]=c}
- rect(x,y,w,h,c){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)this.put(i,j,c)}
- poly(points,c){for(let y=0;y<64;y++)for(let x=0;x<64;x++){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const[a,b]=points[i],[d,e]=points[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)inside=!inside}if(inside)this.put(x,y,typeof c==='function'?c(x,y):c)}}
- oval(cx,cy,rx,ry,light,dark){for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1){const f=Math.max(0,Math.min(1,.36+dx*.18+dy*.28+(hash(x,y)-.5)*.15));this.put(x,y,Array.isArray(light)?rgb(mix(light,dark,f)):light)}}}
- line(points,color,width=1){for(let i=1;i<points.length;i++){const[a,b]=points[i-1],[c,d]=points[i],steps=Math.ceil(Math.hypot(c-a,d-b)*2);for(let n=0;n<=steps;n++)this.rect(Math.round(a+(c-a)*n/steps),Math.round(b+(d-b)*n/steps),width,width,color)}}
- curve(a,b,c,d,col,width=1){const ps=[];for(let i=0;i<=60;i++){const t=i/60,q=1-t;ps.push([q*q*q*a[0]+3*q*q*t*b[0]+3*q*t*t*c[0]+t*t*t*d[0],q*q*q*a[1]+3*q*q*t*b[1]+3*q*t*t*c[1]+t*t*t*d[1]])}this.line(ps,col,width)}
- svg(){let body='';for(let y=0;y<64;y++)for(let x=0;x<64;){const c=this.p[y][x];let end=x+1;while(end<64&&this.p[y][end]===c)end++;if(c)body+=`<path fill="${c}" d="M${x} ${y}h${end-x}v1H${x}z"/>`;x=end}return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">${body}</svg>`}
+ constructor(){this.body='';this.defs=''}
+ grad(c1,c2,x1,y1,x2,y2,units){const id='g'+(++gid);this.defs+=`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${units?' gradientUnits="userSpaceOnUse"':''}><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;return`url(#${id})`}
+ put(x,y,c){this.body+=`<circle cx="${Math.round(x)+.5}" cy="${Math.round(y)+.5}" r=".7" fill="${c}"/>`}
+ rect(x,y,w,h,c){const r=Math.min(w,h)>=3?.6:0;this.body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}"${r?` rx="${r}"`:''} fill="${c}"/>`}
+ poly(points,c){const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+  const fill=typeof c==='function'?this.grad(c(x0,y0),c(x1,y1),x0,y0,x1,y1,true):c;
+  this.body+=`<polygon points="${points.map(([x,y])=>`${x+.5},${y+.5}`).join(' ')}" fill="${fill}" stroke="${typeof c==='function'?'none':fill}" stroke-width=".6" stroke-linejoin="round"/>`}
+ oval(cx,cy,rx,ry,light,dark){const fill=Array.isArray(light)?this.grad(rgb(light),rgb(mix(light,dark,.75)),.2,0,.8,1):light;this.body+=`<ellipse cx="${cx+.5}" cy="${cy+.5}" rx="${rx+.5}" ry="${ry+.5}" fill="${fill}"/>`}
+ line(points,color,width=1){this.body+=`<polyline points="${points.map(([x,y])=>`${(x+width/2).toFixed(2)},${(y+width/2).toFixed(2)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`}
+ curve(a,b,c,d,col,width=1){const o=width/2,f=([x,y])=>`${x+o},${y+o}`;this.body+=`<path d="M${f(a)} C${f(b)} ${f(c)} ${f(d)}" fill="none" stroke="${col}" stroke-width="${width}" stroke-linecap="round"/>`}
+ svg(){return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${this.defs?`<defs>${this.defs}</defs>`:''}${this.body}</svg>`}
 }
 
 const PALETTES={

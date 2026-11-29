@@ -1,5 +1,5 @@
 // Side-scrolling campus walk. Distance is measured in steps (score × 10).
-// Generic, original pixel buildings only: no logos, seals or official marks.
+// Generic, original buildings only: no logos, seals or official marks.
 import { easeInOut } from './presentation.mjs';
 const mix=(a,b,t)=>a+(b-a)*t;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -29,7 +29,7 @@ export class Campus {
   lead(){return(.5-.34)*this.w/this.scale();}
   sx(d){return this.w/2+(d-this.cameraDepth)*this.scale();}
   groundAt(d,l=this.layout()){const rise=l.mobile?80:110;if(d<=6000)return l.ground;if(d<=7000){const t=(d-6000)/1000;return l.ground-rise*(t*t*(3-2*t));}return l.ground-rise+Math.min(60,(d-7000)*.2);}
-  resize(){const ph=this.h,pw=this.w;this.w=this.canvas.clientWidth;this.h=this.canvas.clientHeight;this.canvas.width=Math.ceil(this.w/2);this.canvas.height=Math.ceil(this.h/2);this.ctx.setTransform(.5,0,0,.5,0,0);this.ctx.imageSmoothingEnabled=false;
+  resize(){const ph=this.h,pw=this.w;this.w=this.canvas.clientWidth;this.h=this.canvas.clientHeight;const dpr=Math.min(2,window.devicePixelRatio||1);this.canvas.width=Math.ceil(this.w*dpr);this.canvas.height=Math.ceil(this.h*dpr);this.ctx.setTransform(dpr,0,0,dpr,0,0);this.ctx.imageSmoothingEnabled=true;this.ctx.imageSmoothingQuality='high';
     if(ph&&(ph!==this.h||pw!==this.w)){this.anchor();this.cameraDepth=this.cameraTarget=Math.max(0,this.walkX)+this.lead();this.cameraJob=null;}
     this.draw();}
   anchor(){const l=this.layout(),card=document.getElementById('prompt-card'),cardHeight=card?.offsetHeight||180;this.roundAnchor=Math.max(8,Math.min(l.mobile?150:190,(l.ground-110-cardHeight)/1.4));}
@@ -42,8 +42,8 @@ export class Campus {
   typeAt(x,y,n=2){if(this.reduced)return;for(let i=0;i<n;i++)this.particles.push({x:x+(Math.random()-.5)*8,y:y+Math.random()*10,vx:(Math.random()-.5)*30,vy:-30-Math.random()*25,life:1,color:Math.random()<.5?'#ffd166':'#eaf2ff',chip:true,r:1+Math.random()*2});}
   burst(color='#9fc4f0',n=30){if(this.reduced)return;const l=this.layout();for(let i=0;i<(this.lowPower?n/3:n);i++)this.particles.push({x:l.center,y:l.height/2-60,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*240-40,life:1,color});}
   tick(now){const dt=Math.min(.05,(now-this.last)/1000||.016);if(!document.hidden&&(!this.lowPower||now-this.last>=50)){this.dt=dt;this.last=now;this.time+=this.reduced?0:dt;if(this.cameraJob){const job=this.cameraJob,t=clamp((now-job.start)/job.duration,0,1);this.cameraDepth=mix(job.from,job.to,job.ease(t));if(t===1)this.cameraJob=null;}this.active=mix(this.active,this.targetActive,1-Math.exp(-3.6*dt));for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.chip?120:90)*dt;p.life-=dt*.65;}this.particles=this.particles.filter(p=>p.life>0);this.draw();}requestAnimationFrame(t=>this.tick(t));}
-  cloud(x,y,scale){const c=this.ctx;const blocks=[[0,4,5,2],[2,3,7,3],[4,1,5,5],[6,0,4,5],[9,2,4,4],[12,3,5,2],[15,4,5,1],[1,5,6,1],[8,5,5,1]];c.fillStyle='#eaf6fa';for(const[a,b,w,h]of blocks)c.fillRect(Math.round(x+a*scale),Math.round(y+b*scale),w*scale,h*scale);c.fillStyle='#c8e0e8';for(const[a,b,w,h]of [[1,5,4,1],[5,4,2,1],[8,5,4,1],[13,4,3,1]])c.fillRect(x+a*scale,y+b*scale,w*scale,h*scale);}
-  dust(x,y,r,alpha=.5){const c=this.ctx;c.fillStyle=`rgba(255,240,200,${alpha})`;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(r)),Math.max(1,Math.round(r)));}
+  cloud(x,y,scale){const c=this.ctx,puffs=[[3,4.6,2.6],[6.5,3.4,3.4],[10.5,3.6,3.2],[14,4.8,2.4]];c.fillStyle='#d3e6f0';c.beginPath();for(const[a,b,r]of puffs){c.moveTo(x+(a+r)*scale,y+(b+.5)*scale);c.arc(x+a*scale,y+(b+.5)*scale,r*scale,0,Math.PI*2);}c.fill();c.fillStyle='#f4fafd';c.beginPath();for(const[a,b,r]of puffs){c.moveTo(x+(a+r)*scale,y+b*scale);c.arc(x+a*scale,y+b*scale,r*scale,0,Math.PI*2);}c.fill();}
+  dust(x,y,r,alpha=.5){const c=this.ctx;c.fillStyle=`rgba(255,240,200,${alpha})`;c.beginPath();c.arc(x,y,Math.max(.8,r/2),0,Math.PI*2);c.fill();}
 
   // Drawing helpers in "units" (u px each), origin at a building's base centre, y up.
   pen(x,g,u){const c=this.ctx;return{
@@ -64,13 +64,13 @@ export class Campus {
   }
   tree(x,g,u,pine=false){const c=this.ctx;c.fillStyle='#4a3424';c.fillRect(Math.round(x-1.2*u),Math.round(g-8*u),Math.ceil(2.4*u),Math.ceil(8*u));if(pine){c.fillStyle='#24563a';c.beginPath();c.moveTo(x-8*u,g-6*u);c.lineTo(x,g-26*u);c.lineTo(x+8*u,g-6*u);c.fill();c.fillStyle='#2f6d48';c.beginPath();c.moveTo(x-6*u,g-14*u);c.lineTo(x,g-30*u);c.lineTo(x+6*u,g-14*u);c.fill();return;}c.fillStyle='#2f6b3a';c.beginPath();c.arc(x,g-14*u,8*u,0,Math.PI*2);c.fill();c.fillStyle='#3f8a4a';c.beginPath();c.arc(x-2.5*u,g-16*u,4.8*u,0,Math.PI*2);c.fill();}
   lamp(x,g,u,lit){const c=this.ctx;c.fillStyle='#2c3a55';c.fillRect(Math.round(x-.8*u),Math.round(g-26*u),Math.ceil(1.6*u),Math.ceil(26*u));c.fillRect(Math.round(x-3*u),Math.round(g-28*u),Math.ceil(6*u),Math.ceil(3*u));if(lit){c.fillStyle='#fff1b866';c.beginPath();c.arc(x,g-26*u,6*u,0,Math.PI*2);c.fill();}}
-  sign(x,y,text,mobile){const c=this.ctx;c.font=`${mobile?14:17}px VT323`;const w=c.measureText(text).width+14,h=mobile?18:22;c.fillStyle='#0b2150';c.fillRect(Math.round(x-w/2),Math.round(y-h),Math.round(w),h);c.fillStyle='#ffffff';c.fillRect(Math.round(x-w/2),Math.round(y-h),Math.round(w),2);c.textAlign='center';c.fillText(text,x,y-(mobile?5:6));c.textAlign='left';}
+  sign(x,y,text,mobile){const c=this.ctx;c.font=`600 ${mobile?13:16}px 'Barlow Condensed',system-ui,sans-serif`;c.letterSpacing='1px';const w=c.measureText(text).width+(mobile?16:22),h=mobile?20:26;c.fillStyle='#0b2150';c.beginPath();c.roundRect(x-w/2,y-h,w,h,5);c.fill();c.strokeStyle='#ffffffcc';c.lineWidth=1.5;c.stroke();c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y-h/2+1);c.textBaseline='alphabetic';c.textAlign='left';c.letterSpacing='0px';}
 
   draw(){
     if(!this.ctx)return;const c=this.ctx,w=this.w,h=this.h,t=this.time,l=this.layout(),k=this.scale(),u=k*4,cam=this.cameraDepth;
     // Sky, sun and clouds.
     const[top,bottom]=skyAt(cam-this.lead()),sky=c.createLinearGradient(0,0,0,l.ground);sky.addColorStop(0,top);sky.addColorStop(1,bottom);c.fillStyle=sky;c.fillRect(0,0,w,h);
-    const p=clamp((cam-this.lead())/7000,0,1),sunX=w*(.82-p*.25),sunY=mix(l.ground*.18,l.ground*.62,p*p),sun=l.mobile?34:90;c.fillStyle=p>.75?'#ffb46b':'#fff3c4';c.fillRect(sunX,sunY,sun,sun);c.fillStyle=p>.75?'#ffc98a':'#fff9e0';c.fillRect(sunX-sun*.08,sunY+sun*.12,sun*1.16,sun*.7);
+    const p=clamp((cam-this.lead())/7000,0,1),sunX=w*(.82-p*.25),sunY=mix(l.ground*.18,l.ground*.62,p*p),sun=l.mobile?34:90;const halo=c.createRadialGradient(sunX+sun/2,sunY+sun/2,sun*.4,sunX+sun/2,sunY+sun/2,sun*1.2);halo.addColorStop(0,p>.75?'#ffc98a88':'#fff9e088');halo.addColorStop(1,'#fff9e000');c.fillStyle=halo;c.fillRect(sunX-sun,sunY-sun,sun*3,sun*3);c.fillStyle=p>.75?'#ffb46b':'#fff3c4';c.beginPath();c.arc(sunX+sun/2,sunY+sun/2,sun/2,0,Math.PI*2);c.fill();
     for(let i=0;i<7;i++){const x=((seed(i+3)*w*1.6-cam*k*.08+t*(3+i))%(w+260)+w+260)%(w+260)-200,y=l.ground*(.08+seed(i+9)*.42);this.cloud(x,y,(l.mobile?3:6)+seed(i)*(l.mobile?3:9));}
     // Distant ridge (parallax), then nearby hills.
     const far=-cam*k*.12;c.fillStyle='#86a8d6';c.beginPath();c.moveTo(0,l.ground);for(let x=0;x<=w+20;x+=20){const wx=x-far;c.lineTo(x,l.ground-(l.mobile?50:90)-Math.sin(wx*.004)*18-Math.sin(wx*.011)*9);}c.lineTo(w,l.ground);c.fill();
@@ -87,9 +87,9 @@ export class Campus {
     for(const s of STOPS){const x=this.sx(s.at);if(x<-w*.6||x>w*1.6)continue;const g=this.groundAt(s.at,l);this.building(s.kind,x,g,u);}
     for(const s of STOPS){const x=this.sx(s.at);if(x<-200||x>w+200)continue;this.sign(x,this.groundAt(s.at,l)+(l.mobile?36:46),s.name.toUpperCase(),l.mobile);}
     // Step markers along the path.
-    c.font=`${l.mobile?12:14}px VT323`;c.textAlign='center';for(let d=Math.ceil(from/500)*500;d<to;d+=500){if(d<0||d%1000===0)continue;const x=this.sx(d),g=this.groundAt(d,l);c.fillStyle='#ffffff99';c.fillRect(Math.round(x)-1,g+4,2,l.mobile?8:10);c.fillStyle='#ffffffb3';c.fillText(d.toLocaleString('en-US'),x,g+(l.mobile?26:32));}c.textAlign='left';
+    c.font=`500 ${l.mobile?11:13}px 'Barlow Condensed',system-ui,sans-serif`;c.textAlign='center';for(let d=Math.ceil(from/500)*500;d<to;d+=500){if(d<0||d%1000===0||STOPS.some(s=>Math.abs(s.at-d)<150))continue;const x=this.sx(d),g=this.groundAt(d,l);c.fillStyle='#ffffff99';c.fillRect(Math.round(x)-1,g+4,2,l.mobile?8:10);c.fillStyle='#ffffffb3';c.fillText(d.toLocaleString('en-US'),x,g+(l.mobile?26:32));}c.textAlign='left';
     // Captions appear while walking.
-    if(this.phase==='plunge'){c.font=`${l.mobile?14:18}px VT323`;c.textAlign='center';for(const[d,text]of CAPTIONS){const x=this.sx(d);if(x<40||x>w-40)continue;c.fillStyle='#0b2150cc';c.fillText(text,x,this.groundAt(d,l)-(l.mobile?118:190));}c.textAlign='left';}
+    if(this.phase==='plunge'){c.font=`italic 600 ${l.mobile?15:19}px 'Barlow Condensed',system-ui,sans-serif`;c.textAlign='center';for(const[d,text]of CAPTIONS){const x=this.sx(d);if(x<40||x>w-40)continue;c.fillStyle='#0b2150cc';c.fillText(text,x,this.groundAt(d,l)-(l.mobile?118:190));}c.textAlign='left';}
     // Lower fade so the answer box stays readable.
     const fadeTop=this.phase==='intro'?(document.getElementById('intro')?.offsetTop||l.height-190)-14:l.height-85,fade=c.createLinearGradient(0,fadeTop,0,this.phase==='intro'?fadeTop+85:l.height+40);fade.addColorStop(0,'#04143300');fade.addColorStop(.35,'#041433de');fade.addColorStop(1,'#041433');c.fillStyle=fade;c.fillRect(0,fadeTop,w,h-fadeTop);
     if(this.fx&&(this.phase==='plunge'||this.phase==='landed'&&this.fx.tier==='krillion'))this.drawEffect(l);
