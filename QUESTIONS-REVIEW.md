@@ -1,6 +1,8 @@
 # Question review checklist
 
-The bank in `src/puzzles.mjs` has **12 days · 84 prompts · ~3,800 accepted answers** (plus nicknames and alternate spellings). Most answers are well-established facts. The items below are the ones worth checking before launch, because they are recent, obscure, or memory-dependent. If one is wrong, delete it or fix it in `src/puzzles.mjs`, then run `npm test`.
+> **Edit answers in the Google Sheet "Lion's Den answer bank"**, not here. The live game reads the Sheet; `src/puzzles.mjs` is only the fallback copy. This file lists answers worth double-checking.
+
+The bank in `src/puzzles.mjs` has **12 days · 84 prompts · ~4,500 accepted answers** (plus nicknames and alternate spellings). Most answers are well-established facts. The items below are the ones worth checking before launch, because they are recent, obscure, or memory-dependent. If one is wrong, delete or fix its row in the answer bank Sheet.
 
 **Tier placement is a judgment call throughout.** In the original game, tiers reflect how often players actually give an answer. Here they're my best guess at how a typical Penn State student would answer. Adjust freely, especially after you see real play.
 
