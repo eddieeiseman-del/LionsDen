@@ -39,7 +39,7 @@ test('answer matching normalizes punctuation, uses aliases and avoids short fuzz
   assert.equal(normalize('Bill O’Brien & Co.'),'billobrienandco');
   const coaches=BANK[1][1].answers;
   assert.equal(matchAnswer('JoePa',coaches).answer,'Joe Paterno');
-  assert.equal(matchAnswer('joepa',coaches).correction,true);
+  assert.equal(matchAnswer('joepa',coaches).correction,false);assert.equal(matchAnswer('Hoskns',coaches).correction,true);
   assert.equal(matchAnswer('Hoskns',coaches).answer,'George Hoskins');
   assert.equal(matchAnswer('xyz',coaches),null);
   const greek=BANK[2][5].answers;assert.equal(matchAnswer('Xi',greek).tier,'krillion');assert.equal(matchAnswer('Xo',greek),null);
