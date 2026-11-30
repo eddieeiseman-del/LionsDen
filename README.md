@@ -100,3 +100,9 @@ Questions and answers can live in a Google Sheet instead of `src/puzzles.mjs`. S
 ## Admin page
 
 `/admin?key=…` shows where the answer bank is coming from, any sheet problems, and the answers players typed that weren't accepted (most common first, last 14 or 60 days). Set the key as a Worker secret: `npx wrangler secret put ADMIN_KEY --config wrangler.production.jsonc`. Unlisted answers are stored in the `misses` table (migration `0004_misses.sql`).
+
+## Answer finder (grows the bank)
+
+`tools/answer-finder.gs` is a Google Apps Script for the answer bank Sheet. It adds a **Lion's Den** menu that asks Claude (`claude-opus-5-5`, with web search to check facts) for more correct answers to the questions you pick, and also offers any correct answers players typed that weren't accepted (read from `/admin/misses.json` when the admin key is set). Suggestions land in a **Suggestions** tab with tick boxes; "Add ticked" or "Add ALL" moves them into Answers, and the game picks them up within minutes. It never suggests an answer already on the list.
+
+Setup: in the Sheet, Extensions > Apps Script, replace `Code.gs` with this file, save, reload the Sheet, then Lion's Den > Settings > Set Claude API key (from console.anthropic.com; stored in the user's private script properties). Requests use the Message Batches API (half price, results in roughly 5-30 minutes, checked every 5 minutes by a timer that removes itself). The finder logs each run and its approximate cost in a **Finder log** tab. If web search is disabled for your Claude organization, enable it in the Claude Console or turn it off from the Settings menu. `tests/answer-finder.test.mjs` runs the script against a stand-in Sheet and API.

@@ -209,6 +209,8 @@ async function admin(env, url) {
   if (!expected || !same(key, expected)) return new Response('Not found', { status: 404 });
   const days = Math.min(60, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 14)), since = Date.now() - days * 86400000;
   const rows = (await env.DB.prepare("SELECT prompt, LOWER(TRIM(raw)) AS answer, COUNT(*) AS tries, COUNT(DISTINCT player) AS players, MAX(date) AS last FROM misses WHERE created_at>? GROUP BY prompt, LOWER(TRIM(raw)) ORDER BY prompt, tries DESC").bind(since).all()).results;
+  // The answer finder in the Sheet reads this to suggest what players typed.
+  if (url.pathname.endsWith('.json')) return Response.json({ days, misses: rows.map(r => ({ prompt: r.prompt, answer: r.answer, tries: r.tries, players: r.players })) });
   const byPrompt = new Map(); for (const r of rows) { if (!byPrompt.has(r.prompt)) byPrompt.set(r.prompt, []); if (byPrompt.get(r.prompt).length < 40) byPrompt.get(r.prompt).push(r); }
   const status = bankStatus(), sheet = env.ANSWER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${esc(env.ANSWER_SHEET_ID)}/edit` : null;
   return page(`<h1>Lion's Den admin</h1>
@@ -226,7 +228,7 @@ export default {
       if (!['GET','HEAD'].includes(request.method)) return headers(fail('Method not allowed.',405));
       if (url.pathname === '/') return headers(new Response(request.method==='HEAD'?null:homePage(env),html()));
       if (['/privacy','/about'].includes(url.pathname)) return headers(new Response(request.method==='HEAD'?null:infoPage(url.pathname,env),html()));
-      if (url.pathname === '/admin') return headers(await admin(env, url), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      if (url.pathname === '/admin' || url.pathname === '/admin/misses.json') return headers(await admin(env, url), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       if (url.pathname === '/robots.txt') return headers(new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`,{headers:{'Content-Type':'text/plain; charset=utf-8'}}));
       if (url.pathname === '/sitemap.xml') return headers(new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/privacy'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}}));
       const asset = env.ASSETS ? await env.ASSETS.fetch(request) : await embedded(url.pathname);

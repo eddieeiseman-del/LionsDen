@@ -151,3 +151,10 @@ test('unlisted answers are logged and shown only on the keyed admin page',async(
   assert.match(page,/definitely not an answer/);assert.match(page,new RegExp(puzzleFor(game.date).prompts[0].text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,'&#39;').replace(/"/g,'&quot;')));
   const health=await (await worker.fetch(new Request('http://localhost:3051/api/health'),s.env,{})).json();assert.equal(health.bank.source,'built-in');
 });
+test('the answer finder can read unlisted answers as JSON with the admin key',async()=>{
+  const s=service();s.env.ADMIN_KEY='test-key-123';const{body:game}=await s.call('/api/start',{});
+  await s.call('/api/answer',{runId:game.runId,round:0,answer:'Some Unlisted Thing'});
+  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin/misses.json'),s.env,{})).status,404);
+  const data=await (await worker.fetch(new Request('http://localhost:3051/admin/misses.json?key=test-key-123'),s.env,{})).json();
+  assert.equal(data.misses[0].answer,'some unlisted thing');assert.equal(data.misses[0].prompt,puzzleFor(game.date).prompts[0].text);assert.equal(data.misses[0].tries,1);
+});
