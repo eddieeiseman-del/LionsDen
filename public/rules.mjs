@@ -89,7 +89,15 @@ export function matchAnswer(input, answers) {
     for (const e of entries) for (const w of words(e.word)) if (w.length >= 5 && !COMMON.has(w) && distance(loose, looseKey(w), w.length >= 7 ? 1 : 0) <= (w.length >= 7 ? 1 : 0)) hits.add(e.a);
     if (hits.size === 1) return { ...[...hits][0], correction: true };
   }
-  // 5. "Penn State Altoona", "University of Iowa", "the Steelers": try again without the prefix.
+  // 5. The start of a longer answer ("pattee lib"), or an answer with extra words around it
+  // ("beaver stadium seats", "hot dogs from sheetz"); ask to confirm.
+  if (loose.length >= 5) {
+    const starts = new Set(entries.filter(e => e.loose.length > loose.length && e.loose.startsWith(loose)).map(e => e.a));
+    if (starts.size === 1) return { ...[...starts][0], correction: true };
+  }
+  const inside = entries.filter(e => e.loose.length >= 4 && loose.length > e.loose.length && loose.includes(e.loose)).sort((x, y) => y.loose.length - x.loose.length);
+  if (inside.length && inside.filter(e => e.loose.length === inside[0].loose.length).every(e => e.a === inside[0].a)) return { ...inside[0].a, correction: true };
+  // 6. "Penn State Altoona", "University of Iowa", "the Steelers": try again without the prefix.
   const trimmed = String(input).trim().replace(/^(penn\s*state|psu|the|university\s+of|univ\.?\s+of)\s+/i, '');
   if (trimmed !== String(input).trim() && trimmed) return matchAnswer(trimmed, answers);
   return null;

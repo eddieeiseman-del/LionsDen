@@ -1,5 +1,5 @@
 import { TIERS } from './rules.mjs';
-export const DROP_MS = { plankton: 5000, tooclever: 4600, schooler: 4800, rare: 5400, deepcut: 6400, krillion: 7000, miss: 1200 };
+export const DROP_MS = { plankton: 3400, tooclever: 3000, schooler: 3200, rare: 3600, deepcut: 4300, krillion: 4800, miss: 900 };
 export const easeInOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 export const easeOut = t => 1 - (1 - t) ** 3;
 export const iconFor = tier => ({ krillion: 'lion-gold', plankton: 'backpack', tooclever: 'glasses', schooler: 'books', rare: 'gradcap', deepcut: 'column' })[tier];

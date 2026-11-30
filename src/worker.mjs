@@ -1,6 +1,6 @@
 import { SITE } from './config.mjs';
 import { homePage, infoPage } from './html.mjs';
-import { BANK } from './puzzles.mjs';
+import { loadBank, currentBank, bankVersion, bankStatus } from './bank.mjs';
 import { TIERS, normalize, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
 
 const cache = new Map();
@@ -12,15 +12,16 @@ function headers(response, additional = {}) {
   for (const [k, v] of Object.entries({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'X-Frame-Options': 'SAMEORIGIN', ...additional })) h.set(k, v);
   return new Response(response.body, { status: response.status, headers: h });
 }
-// Puzzles come from the in-repo bank: day N of the rotation is BANK[(N-1) % length].
+// Day N of the rotation is bank[(N-1) % length]; the bank is the answer sheet when one is set (src/bank.mjs).
 export function dayNumberFor(date, launch = SITE.launchDate) {
   return Math.max(1, Math.round((Date.parse(date) - Date.parse(launch)) / 86400000) + 1);
 }
 export function puzzleFor(date) {
-  if (cache.has(date)) return cache.get(date);
-  const dayNumber = dayNumberFor(date), prompts = BANK[(dayNumber - 1) % BANK.length];
+  const key = `${bankVersion()}|${date}`;
+  if (cache.has(key)) return cache.get(key);
+  const bank = currentBank(), dayNumber = dayNumberFor(date), prompts = bank[(dayNumber - 1) % bank.length];
   const puzzle = { date, dayNumber, source: SITE.name, prompts };
-  cache.set(date, puzzle);
+  cache.set(key, puzzle);
   if (cache.size > 64) cache.delete(cache.keys().next().value);
   return puzzle;
 }
@@ -81,10 +82,11 @@ async function answerShare(env, date, round, answer) {
   const row = await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN a.answer=? THEN 1 ELSE 0 END) AS same FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' AND a.round=?").bind(answer, date, round).first();
   return row?.total ? { percent: Math.round((row.same || 0) / row.total * 100), same: row.same || 0, total: row.total } : null;
 }
-async function api(request, env, url) {
+async function api(request, env, url, ctx) {
+  await loadBank(env, ctx);
   const date = etDate(), path = url.pathname, player = playerId(request);
   if (request.method === 'GET' && path === '/api/today') return json(promptDTO(puzzleFor(date)));
-  if (request.method === 'GET' && path === '/api/health') return json({ ok: true, name: SITE.name, database: !!(await env.DB.prepare('SELECT 1 AS ok').first()) });
+  if (request.method === 'GET' && path === '/api/health') return json({ ok: true, name: SITE.name, database: !!(await env.DB.prepare('SELECT 1 AS ok').first()), bank: bankStatus() });
   if (request.method === 'GET' && path === '/api/state') {
     const run = await ownRun(env, url.searchParams.get('run'), player);
     return run ? json(await state(env, run)) : fail('Walk not found on this browser.', 404);
@@ -152,6 +154,8 @@ async function api(request, env, url) {
     // A late manual request cannot revive an expired answer window.
     const timely = !late || (data.timeout === true && Date.now() <= run.round_start + ROUND_MS + 1500);
     const match = raw && timely ? matchAnswer(raw,prompt.answers) : null;
+    // Unlisted answers are kept so the answer bank can grow from what players really type.
+    if (!match && raw && timely) await env.DB.prepare('INSERT INTO misses(date,prompt,raw,player,created_at) VALUES(?,?,?,?,?)').bind(run.date, prompt.text, raw.slice(0, 120), player || null, Date.now()).run().catch(e => console.error('miss log failed:', e.message));
     if (!match && raw && !late && !data.timeout) return json({ rejected: true, message: `“${raw}”: not on our list. try again` });
     if (match?.correction && data.confirm !== true && !late && !data.timeout && data.previewCorrection !== false) return json({ correction: match.answer, original: raw });
     const result = { round: run.next_round, rawAnswer: raw || null, answer: match?.answer || null, tier: match?.tier || null, score: match ? TIERS[match.tier].score : 0, quip: match?.quip || null, promptText: prompt.text };
@@ -196,15 +200,33 @@ async function embedded(path) {
   if (!file) return new Response('Not found', { status: 404 });
   return new Response(Uint8Array.from(atob(file[1]), c => c.charCodeAt(0)), { headers: { 'Content-Type': file[0] } });
 }
+// Private page for the game's owner: answer-bank status and the most common unlisted answers.
+async function admin(env, url) {
+  const key = url.searchParams.get('key') || '', expected = env.ADMIN_KEY || '';
+  const page = body => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lion's Den admin</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px;background:#f6f8fc;color:#0b2150}h1{font-size:24px}h2{font-size:17px;margin:28px 0 6px}table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:5px 10px;border-bottom:1px solid #dde4f0;text-align:left}th{background:#0b2150;color:#fff;font-weight:600}td.n{text-align:right;width:70px}.muted{color:#5b6b88}.warn{background:#fff4d6;padding:10px 14px;border-radius:8px}a{color:#1e4fa0}</style></head><body>${body}</body></html>`, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const same = (a, b) => a.length === b.length && [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
+  if (!expected || !same(key, expected)) return new Response('Not found', { status: 404 });
+  const days = Math.min(60, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 14)), since = Date.now() - days * 86400000;
+  const rows = (await env.DB.prepare("SELECT prompt, LOWER(TRIM(raw)) AS answer, COUNT(*) AS tries, COUNT(DISTINCT player) AS players, MAX(date) AS last FROM misses WHERE created_at>? GROUP BY prompt, LOWER(TRIM(raw)) ORDER BY prompt, tries DESC").bind(since).all()).results;
+  const byPrompt = new Map(); for (const r of rows) { if (!byPrompt.has(r.prompt)) byPrompt.set(r.prompt, []); if (byPrompt.get(r.prompt).length < 40) byPrompt.get(r.prompt).push(r); }
+  const status = bankStatus(), sheet = env.ANSWER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${esc(env.ANSWER_SHEET_ID)}/edit` : null;
+  return page(`<h1>Lion's Den admin</h1>
+<p>Answer bank: <b>${status.source === 'sheet' ? 'your Google Sheet' : 'built-in questions'}</b>, ${status.days} days, ${status.answers.toLocaleString('en-US')} answers${status.checkedAt ? `, checked ${Math.round((Date.now() - status.checkedAt) / 60000)} min ago` : ''}.${sheet ? ` <a href="${sheet}">Open the sheet</a>.` : ''}</p>
+${status.problems.length ? `<div class="warn"><b>Sheet problems</b><br>${status.problems.map(esc).join('<br>')}</div>` : ''}
+<p class="muted">Below: answers players typed in the last ${days} days that weren't on the list, most common first. Add the good ones to the sheet. <a href="?key=${esc(key)}&days=${days === 14 ? 60 : 14}">Show ${days === 14 ? '60' : '14'} days</a>.</p>
+${byPrompt.size ? [...byPrompt].map(([prompt, list]) => `<h2>${esc(prompt)}</h2><table><tr><th>Typed</th><th class="n">Times</th><th class="n">Players</th><th class="n">Last</th></tr>${list.map(r => `<tr><td>${esc(r.answer)}</td><td class="n">${r.tries}</td><td class="n">${r.players}</td><td class="n">${esc(r.last.slice(5))}</td></tr>`).join('')}</table>`).join('') : '<p>No unlisted answers yet.</p>'}`);
+}
 const html = body => ({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
 export default {
   async fetch(request,env,ctx) {
     const url = new URL(request.url), origin = env.SITE_URL || url.origin;
     try {
-      if (url.pathname.startsWith('/api/')) return headers(await api(request,env,url));
+      if (url.pathname.startsWith('/api/')) return headers(await api(request,env,url,ctx));
       if (!['GET','HEAD'].includes(request.method)) return headers(fail('Method not allowed.',405));
       if (url.pathname === '/') return headers(new Response(request.method==='HEAD'?null:homePage(env),html()));
       if (['/privacy','/about'].includes(url.pathname)) return headers(new Response(request.method==='HEAD'?null:infoPage(url.pathname,env),html()));
+      if (url.pathname === '/admin') return headers(await admin(env, url), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       if (url.pathname === '/robots.txt') return headers(new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`,{headers:{'Content-Type':'text/plain; charset=utf-8'}}));
       if (url.pathname === '/sitemap.xml') return headers(new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/privacy'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}}));
       const asset = env.ASSETS ? await env.ASSETS.fetch(request) : await embedded(url.pathname);

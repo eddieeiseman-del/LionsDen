@@ -87,3 +87,16 @@ node scripts/play-audit.mjs http://localhost:3051 output/screens
 ## Architecture
 
 Cloudflare Worker (server-side timing, matching and scoring) + D1/SQLite (runs and answers) + a canvas scene and Web Audio in the browser. No accounts, analytics or third-party scripts. A random HttpOnly cookie resumes your game.
+
+## The answer bank (Google Sheet)
+
+Questions and answers can live in a Google Sheet instead of `src/puzzles.mjs`. Set the production variable `ANSWER_SHEET_ID` to the sheet's ID (the long part of its URL) and share the sheet as "anyone with the link can view". The Worker reads the first tab as CSV at most every 3 minutes (`src/bank.mjs`), refreshing in the background once loaded.
+
+- Columns, matched by header name: `Day`, `#`, `Question`, `Tier`, `Answer`, `Also accept` (semicolon-separated), `Fun fact`.
+- Tiers can be written as names (Freshman … Legend), ids or points.
+- A day goes live only when all 7 questions have text and at least one answer. Incomplete days, unknown tiers and an unreachable sheet fall back to the built-in bank, and the problems are listed on the admin page and in `/api/health`.
+- `src/puzzles.mjs` stays the fallback. To refresh it from the sheet, export the sheet as CSV and regenerate, or ask.
+
+## Admin page
+
+`/admin?key=…` shows where the answer bank is coming from, any sheet problems, and the answers players typed that weren't accepted (most common first, last 14 or 60 days). Set the key as a Worker secret: `npx wrangler secret put ADMIN_KEY --config wrangler.production.jsonc`. Unlisted answers are stored in the `misses` table (migration `0004_misses.sql`).

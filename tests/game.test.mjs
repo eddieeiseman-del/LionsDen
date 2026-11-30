@@ -13,6 +13,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0002_pause.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0003_players.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0004_misses.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -125,4 +126,28 @@ test('leaderboard, nicknames, sync codes and answer shares',async()=>{
   const restored=await t.call('/api/me/restore',{code:named.body.code.toLowerCase().replace('-',' ')});assert.equal(restored.status,200);
   const meNow=(await t.call('/api/me')).body;assert.equal(meNow.nickname,'Eddie');assert.equal(meNow.history[0].score,700);
   s.env.DB.close();
+});
+test('answer sheet: parses the sheet, keeps built-in days it leaves incomplete, reports problems',async()=>{
+  const { bankFromCsv, parseCsv } = await import('../src/bank.mjs');
+  assert.deepEqual(parseCsv('a,"b, ""c""",d\n1,"two\nlines",3\n'),[['a','b, "c"','d'],['1','two\nlines','3']]);
+  const rows=['Day,#,Question,Tier,Answer,Also accept,Fun fact'];
+  for(let q=1;q<=7;q++)rows.push(`1,${q},Question ${q},Freshman,Alpha${q},"A${q}; Alef${q}",`,`1,${q},Question ${q},Legend,Omega${q},,"A gem, really"`);
+  rows.push('2,1,Only one question,Legend,Lonely,,','3,1,Bad,Wizard,Nope,,');
+  const { bank, source, problems } = bankFromCsv(rows.join('\n'), BANK);
+  assert.equal(source,'sheet');assert.equal(bank.length,BANK.length);
+  assert.equal(bank[0][0].text,'Question 1');assert.deepEqual(bank[0][0].answers[0].aliases,['A1','Alef1']);
+  assert.equal(bank[0][6].answers[1].tier,'krillion');assert.equal(bank[0][6].answers[1].quip,'A gem, really');
+  assert.equal(bank[1],BANK[1],'an incomplete day falls back to the built-in day');
+  assert.ok(problems.some(p=>p.includes('Day 2')));assert.ok(problems.some(p=>p.includes('unknown tier')));
+  assert.equal(matchAnswer('alef3',bank[0][2].answers).answer,'Alpha3');
+  assert.equal(bankFromCsv('nothing,useful\n1,2',BANK).bank,BANK);
+});
+test('unlisted answers are logged and shown only on the keyed admin page',async()=>{
+  const s=service();s.env.ADMIN_KEY='test-key-123';const{body:game}=await s.call('/api/start',{});
+  await s.call('/api/answer',{runId:game.runId,round:0,answer:'Definitely Not An Answer'});
+  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin'),s.env,{})).status,404);
+  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin?key=wrong-key-12'),s.env,{})).status,404);
+  const page=await (await worker.fetch(new Request('http://localhost:3051/admin?key=test-key-123'),s.env,{})).text();
+  assert.match(page,/definitely not an answer/);assert.match(page,new RegExp(puzzleFor(game.date).prompts[0].text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,'&#39;').replace(/"/g,'&quot;')));
+  const health=await (await worker.fetch(new Request('http://localhost:3051/api/health'),s.env,{})).json();assert.equal(health.bank.source,'built-in');
 });
