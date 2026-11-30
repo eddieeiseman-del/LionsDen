@@ -286,10 +286,11 @@ export const DAYS = [
     }),
   ),
   day(
-    q('Name a famous Penn State graduate who isn\'t an athlete', {
-      plankton: ['Keegan-Michael Key|Keegan Michael Key|Keegan', 'Ty Burrell'],
-      schooler: ['Jonathan Frakes|Frakes', 'Terry Pegula|Pegula', 'Donald Bellisario|Don Bellisario|Bellisario'],
-      rare: ['Guion Bluford|Guy Bluford|Bluford', 'Valerie Plame|Plame', 'Joel Myers', 'Lara Spencer', 'Rick Santorum|Santorum', 'Fred Waring|Waring#Of the Waring Blender — and Waring Commons.'],
+    q('Name a famous Penn State alum', {
+      plankton: ['Keegan-Michael Key|Keegan Michael Key|Keegan', 'Ty Burrell', 'Saquon Barkley|Saquon|Barkley', 'Micah Parsons|Parsons', 'Franco Harris'],
+      tooclever: ['Joe Paterno|Paterno|JoePa#Coached here 61 years — but he went to Brown.'],
+      schooler: ['Jonathan Frakes|Frakes', 'Terry Pegula|Pegula', 'Donald Bellisario|Don Bellisario|Bellisario', 'Jack Ham', 'LaVar Arrington|Arrington', 'Lenny Moore', 'Kerry Collins', 'Todd Blackledge', 'Matt Millen', 'Chris Godwin', 'Allen Robinson', 'Pat Freiermuth', 'Jahan Dotson', 'Abdul Carter', 'Tyler Warren', 'David Taylor', 'Bo Nickal', 'Alyssa Naeher', 'Ali Krieger', 'Trace McSorley', 'Mike Munchak', 'John Cappelletti', 'Ki-Jana Carter', 'Paul Posluszny|Poz', 'NaVorro Bowman', 'Sean Lee', 'Tamba Hali'],
+      rare: ['Guion Bluford|Guy Bluford|Bluford', 'Valerie Plame|Plame', 'Joel Myers', 'Lara Spencer', 'Rick Santorum|Santorum', 'Fred Waring|Waring#Of the Waring Blender — and Waring Commons.', 'Suzie McConnell|Suzie McConnell-Serio', 'Joe Kovacs', 'Haleigh Washington', 'Matt Anderson', 'Zain Retherford', 'Carter Starocci'],
       deepcut: ['Kenneth Frazier|Ken Frazier', 'Paul Weitz', 'William Schreyer|Bill Schreyer|Schreyer', 'John Surma', 'Robert Cenker', 'Ross Nese'],
       krillion: ['Paul Berg#Nobel Prize in Chemistry, 1980.'],
     }),
@@ -308,7 +309,7 @@ export const DAYS = [
       deepcut: ['Zitner\'s|Zitners|Butter Krak', 'Kunzler', 'Lucky Leaf|Knouse Foods', 'Bachman', 'Gibble\'s|Gibbles', 'Dutch Gold Honey|Dutch Gold', 'Isaly\'s|Chipped chopped ham', 'Frank\'s Soda|Franks', 'Hammond\'s Pretzels|Hammonds', 'Otto\'s|Ottos Pub and Brewery', 'Elk Creek Cafe|Elk Creek', 'Big Spring Spirits'],
       krillion: ['Middleswarth#Central PA\'s kettle-chip legend.'],
     }),
-    q('Name a Penn State athletics venue (past or present)', {
+    q('Name a Penn State sports facility', {
       plankton: ['Beaver Stadium', 'Bryce Jordan Center|BJC|The BJC|Jordan Center'],
       schooler: ['Rec Hall|Recreation Building', 'Pegula Ice Arena|Pegula|Pegula Arena|The Pegula'],
       rare: ['Medlar Field|Medlar Field at Lubrano Park|Lubrano Park', 'Jeffrey Field', 'Holuba Hall', 'McCoy Natatorium|McCoy|Natatorium|Nat', 'Lasch Building|Lasch Football Building'],
@@ -376,7 +377,7 @@ export const DAYS = [
       deepcut: ['Charlene Morett', 'Erica Walsh', 'Lisa Bervinchak Love', 'Ed DeChellis|DeChellis', 'Jerry Dunn', 'Bruce Parkhill', 'Jeff Kampersal|Kampersal', 'Missy Doherty', 'Clarisa Crowell', 'Bill Koll', 'Rich Lorenzo', 'Troy Sunderland', 'Randy Jepson', 'Wes Glon'],
       krillion: ['Emmanuil Kaidanov|Kaidanov#The fencing coach behind a dynasty.'],
     }),
-    q('Name a sports team based in Pennsylvania (pro or minor league)', {
+    q('Name a Pennsylvania sports team', {
       plankton: ['Steelers|Pittsburgh Steelers|Stillers', 'Eagles|Philadelphia Eagles|Birds|Iggles', 'Phillies|Phils', 'Pirates|Bucs|Buccos', 'Penguins|Pens|Pittsburgh Penguins', 'Flyers|Philadelphia Flyers', '76ers|Sixers|Philadelphia 76ers'],
       schooler: ['Philadelphia Union|Union', 'State College Spikes|Spikes', 'Hershey Bears', 'Altoona Curve|Curve', 'Lehigh Valley IronPigs|IronPigs', 'Harrisburg Senators', 'Erie SeaWolves|SeaWolves', 'Reading Fightin Phils|Fightin Phils', 'Scranton/Wilkes-Barre RailRiders|RailRiders', 'Wilkes-Barre/Scranton Penguins|Baby Pens'],
       rare: ['Lehigh Valley Phantoms|Phantoms', 'Philadelphia Wings|Wings', 'Pittsburgh Riverhounds|Riverhounds', 'Erie Otters|Otters', 'York Revolution', 'Lancaster Barnstormers', 'Pittsburgh Maulers|Maulers'],
@@ -391,6 +392,232 @@ export const DAYS = [
       krillion: ['Lion\'s Paw|Lions Paw#The secret society that helped save Mount Nittany.'],
     }),
   ),
+  // Days 8-12: questions from a Penn State student's list (marked ★ in QUESTIONS-REVIEW.md),
+  // plus a few more written in the same style. A prompt given as 'dNpM' reuses that prompt's answers.
+  day(
+    q("Name a residence hall", {
+      plankton: ["East Halls|East", "Pollock Halls|Pollock", "South Halls|South", "West Halls|West", "North Halls|North"],
+      schooler: ["Atherton Hall|Atherton", "Simmons Hall|Simmons", "Geary Hall|Geary", "Pinchot Hall|Pinchot", "Sproul Hall|Sproul", "Hamilton Hall|Hamilton", "Thompson Hall|Thompson", "McKee Hall|McKee", "Watts Hall|Watts", "Irvin Hall|Irvin", "Jordan Hall|Jordan"],
+      rare: ["McElwain Hall|McElwain", "Packer Hall|Packer", "Hartranft Hall|Hartranft", "Stuart Hall|Stuart", "Tener Hall|Tener", "Curtin Hall|Curtin", "Bigler Hall|Bigler", "Snyder Hall|Snyder", "Johnston Hall|Johnston", "Brumbaugh Hall|Brumbaugh", "Nittany Apartments"],
+      deepcut: ["Pennypacker Hall|Pennypacker", "Stone Hall|Stone", "Fisher Hall|Fisher", "Leete Hall|Leete", "Runkle Hall|Runkle", "Beam Hall|Beam", "Lyons Hall|Lyons", "White Course Apartments|White Course"],
+      krillion: ["Eastview Terrace#Apartment-style singles — the dream."],
+    }),
+    q("Name a place to study near or on the Penn State campus", {
+      plankton: ["Pattee Library|Pattee|The library", "Paterno Library|Paterno", "The HUB|HUB|HUB-Robeson Center", "Dorm room|Dorm|My room"],
+      schooler: ["Knowledge Commons", "The stacks|Stacks|Pattee stacks", "Westgate Building|Westgate|IST Building|IST", "Business Building|Smeal", "Starbucks", "Irving's|Irvings", "Apartment|My apartment", "Study lounge|Dorm lounge|Lounge", "Dining commons|Commons|Pollock Commons|Findlay Commons|Redifer|Warnock|Waring", "Old Main lawn|Old Main", "Panera", "Dunkin'|Dunkin|Dunkin Donuts"],
+      rare: ["Saint's Café|Saints Cafe|Saints", "Engineering Library", "Earth and Mineral Sciences Library|EMS Library|Deike Library", "Physical and Mathematical Sciences Library|PAMS Library|Davey Library", "Architecture and Landscape Architecture Library|Stuckeman Library", "Life Sciences Library", "Arboretum|The Arboretum", "ECoRE Building|ECoRE", "Millennium Science Complex|MSC", "Hammond Building|Hammond", "Forum Building|Forum", "Willard Building|Willard", "Empty classroom|Classroom"],
+      deepcut: ["Café Lemont|Cafe Lemont", "Penn State Bookstore|Bookstore", "Nittany Lion Inn", "Hintz Family Alumni Center|Alumni Center", "Eberly Family Special Collections Library|Special Collections"],
+      krillion: ["Schlow Library|Schlow|Schlow Centre Region Library#The public library downtown — quiet, and nobody you know."],
+    }),
+    q("Name an item sold by the Penn State bookstore", {
+      plankton: ["Hoodie|Sweatshirt|Hoodies", "T-shirt|Shirt|Tee", "Textbooks|Textbook|Books", "Hat|Baseball cap|Cap"],
+      schooler: ["Mug|Coffee mug", "Water bottle", "Stickers|Sticker|Decals|Car decal", "Lanyard", "Notebook|Notebooks", "Pens|Pen|Pencils", "Jersey|Football jersey", "Sweatpants|Joggers", "Quarter-zip|Quarter zip", "Crewneck", "Beanie|Winter hat", "Blanket|Throw blanket", "Stuffed Nittany Lion|Stuffed animal|Plush", "Keychain", "Socks", "Backpack", "Phone case", "Flag", "Pennant", "Calculator", "Cap and gown|Graduation gown", "Laptop|Computer"],
+      rare: ["License plate frame", "Shot glass", "Koozie", "Umbrella", "Scarf", "Gloves|Mittens", "Pajama pants|Pajamas", "Polo|Polo shirt", "Baby onesie|Onesie", "Dog collar|Dog leash|Pet gear", "Christmas ornament|Ornament", "Pom-poms|Pom poms", "Highlighters", "Blue books|Exam books", "Class ring", "Gift card", "Snacks|Candy", "Folder|Folders", "Planner", "Headphones|Earbuds", "Phone charger|Charger"],
+      deepcut: ["Puzzle|Jigsaw puzzle", "Seat cushion|Stadium seat", "Tumbler", "Pillow"],
+      krillion: ["Diploma frame#For the day you finally get one."],
+    }),
+    q("Name a song played during a Penn State football game", {
+      plankton: ["Zombie Nation|Kernkraft 400", "Fight On, State|Fight On State"],
+      schooler: ["Penn State Alma Mater|Alma Mater|For the Glory of Old State", "Hail to the Lions", "The Star-Spangled Banner|Star Spangled Banner|National anthem", "Seven Nation Army", "Sweet Caroline", "Mr. Brightside|Mr Brightside"],
+      rare: ["Sandstorm", "Enter Sandman", "Livin' on a Prayer|Living on a Prayer", "Don't Stop Believin'|Dont Stop Believing", "Thriller", "Shout"],
+      deepcut: ["Victory|Penn State Victory"],
+      krillion: ["The Nittany Lion#\"Every college has a legend…\""],
+    }),
+    q("Name a B1G coach (past or present)", {
+      plankton: ["James Franklin|Franklin", "Joe Paterno|Paterno|JoePa", "Jim Harbaugh|Harbaugh", "Ryan Day", "Tom Izzo|Izzo"],
+      schooler: ["Urban Meyer", "Jim Tressel|Tressel", "Woody Hayes", "Bo Schembechler|Bo", "Kirk Ferentz|Ferentz", "Barry Alvarez", "Mark Dantonio|Dantonio", "Pat Fitzgerald", "Scott Frost", "P.J. Fleck|PJ Fleck|Fleck", "Bret Bielema|Bielema", "Curt Cignetti|Cignetti", "Matt Rhule|Rhule", "Greg Schiano|Schiano", "Lincoln Riley", "Dan Lanning", "Bob Knight|Bobby Knight", "Matt Painter", "Cael Sanderson|Cael", "Bill O'Brien|OBrien", "Matt Campbell", "Sherrone Moore", "Mike Locksley|Locksley", "Juwan Howard"],
+      rare: ["Nick Saban|Saban#Michigan State, 1995–99.", "Lloyd Carr", "Brady Hoke", "Rich Rodriguez|Rich Rod", "Hayden Fry", "Paul Chryst", "Luke Fickell", "Mel Tucker", "Jonathan Smith", "Jerry Kill", "Tom Allen", "Jeff Brohm", "Joe Tiller", "Ryan Walters", "Lovie Smith", "Chip Kelly", "Kalen DeBoer", "Jedd Fisch", "Earle Bruce", "John Cooper", "Glen Mason", "Ron Zook", "Gene Keady", "Bo Ryan", "Greg Gard", "Fran McCaffery", "John Beilein|Beilein", "Thad Matta", "Chris Holtmann", "Mike Rhoades", "Pat Chambers", "Mark Turgeon", "Kevin Willard", "Brad Underwood", "Bill Self", "Tom Crean", "Mike Woodson", "Dusty May", "Steve Pikiell", "Mick Cronin", "Dana Altman", "C. Vivian Stringer|Vivian Stringer", "Lisa Bluder", "Brenda Frese", "Kim Barnes Arico", "Dan Gable|Gable", "Tom Brands", "Tom Ryan", "Russ Rose", "John Cook", "Red Berenson", "Guy Gadowsky"],
+      deepcut: ["Fielding Yost|Yost", "Fritz Crisler|Crisler", "Bob Zuppke|Zuppke", "Paul Brown", "Duffy Daugherty", "Biggie Munn", "Bernie Bierman", "Ara Parseghian#Northwestern, before Notre Dame.", "Randy Walker", "Gary Barnett", "Jud Heathcote", "Fred Taylor", "Lute Olson", "Steve Alford", "Kelvin Sampson", "Tom Davis", "Clem Haskins", "Lou Henson", "Bruce Weber", "Tubby Smith", "Bill Carmody", "Chris Collins"],
+      krillion: ["Amos Alonzo Stagg|Stagg#Coached the University of Chicago for 41 seasons."],
+    }),
+    q("Name a store or shop in State College", {
+      plankton: ["Target", "Walmart", "Penn State Bookstore|Bookstore", "Sheetz"],
+      schooler: ["CVS", "Giant|Giant Food Stores", "Weis|Weis Markets", "Trader Joe's|Trader Joes", "Lions Pride", "Rapid Transit Sports|Rapid Transit", "McLanahan's|McLanahans", "Nittany Mall", "Kohl's|Kohls", "Lowe's|Lowes", "Dick's Sporting Goods|Dicks|Dick's", "Best Buy", "Aldi", "Family Clothesline", "Fine Wine & Good Spirits|Fine Wine and Good Spirits|State store|Liquor store"],
+      rare: ["Appalachian Outdoors", "Old State Clothing|Old State", "Barnes & Noble|Barnes and Noble", "Five Below", "TJ Maxx|T.J. Maxx", "Marshalls", "Ollie's|Ollies", "Staples", "PetSmart", "Michaels", "Hobby Lobby", "Dollar General", "Home Depot", "Ulta", "GameStop", "Verizon", "AT&T|ATT"],
+      krillion: ["Uncle Eli's|Uncle Elis#Art supplies and quirky gifts downtown."],
+    }),
+    q("Name a major offered by Penn State", "d3p1"),
+  ),
+  day(
+    q("Name a class offered by Penn State", {
+      plankton: ["Calculus|Calc|MATH 140|MATH 141", "Chemistry|Chem|CHEM 110", "Psychology|Psych|PSYCH 100", "Statistics|Stats|STAT 200", "Economics|Econ|ECON 102|ECON 104"],
+      schooler: ["Rhetoric and Composition|ENGL 15|English 15", "Effective Speech|CAS 100|Public speaking", "Physics|PHYS 211|PHYS 212", "Biology|Bio|BIOL 110", "Accounting|ACCTG 211", "Engineering Design|EDSGN 100", "Sociology|SOC 1", "Spanish", "Astronomy", "Meteorology|METEO", "Geology|Geosciences", "Kinesiology|KINES", "Philosophy", "History", "Computer Science|CMPSC", "Organic Chemistry|Orgo|O-Chem", "First-Year Seminar|PSU 6|PSU 006", "Supply Chain|SCM 301", "Finance|FIN 301", "Marketing|MKTG 301", "Management|MGMT 301", "Nutrition", "Gen ed|Gen eds"],
+      rare: ["Geology of the National Parks|GEOSC 10", "Bowling", "Yoga", "Golf", "Ballroom dance", "Weight training|Weightlifting", "Rock climbing", "Turfgrass", "Wine|Wine tasting", "Linear algebra", "Differential equations|Diff eq", "Microeconomics", "Macroeconomics", "Anatomy", "Physiology", "Criminology", "Music theory", "Film", "Theatre|Theater", "Art history"],
+      deepcut: ["Swimming", "Fencing", "Scuba"],
+      krillion: ["Ice Cream Short Course#Ben & Jerry learned from Penn State's version — by mail."],
+    }),
+    q("Name something found within LionPATH", {
+      plankton: ["Class schedule|Schedule|My schedule", "Grades", "Classes|Class search|Course search"],
+      schooler: ["Shopping cart|Cart", "Enrollment|Enroll|Registration", "Holds|Hold", "Transcript|Unofficial transcript", "Financial aid|Fin aid", "Tuition|Bill|Student account|Account balance", "Academic requirements|Degree audit|Requirements", "Waitlist|Wait list", "Add/drop|Add drop|Drop", "GPA", "Advisor|Academic advisor", "Enrollment appointment|Enrollment date", "To-do list|To do list|To Do", "Personal information|Address", "Emergency contact"],
+      rare: ["Late drop", "Course history", "Enrollment verification", "1098-T|Tax form", "Direct deposit", "Swap", "Payment|Make a payment", "Scholarships", "Class roster", "Final exam schedule|Finals schedule", "Withdraw|Withdrawal"],
+      deepcut: ["Proxy access|Guest access", "Planner|Academic planner"],
+      krillion: ["What-If Report|What If Report#Changing majors? Run one first."],
+    }),
+    q("Name a color, item, or symbol associated with Penn State", {
+      plankton: ["Blue", "White", "Nittany Lion|Lion|The Lion", "Navy|Navy blue"],
+      schooler: ["Lion Shrine|Shrine", "Old Main", "Paw print|Paw", "Beaver Stadium", "Blue Band", "We Are|We Are Penn State", "Mount Nittany", "White Out", "Creamery|Ice cream", "Blue and white", "Lion head logo|Lion logo|Athletics logo", "Black shoes", "Plain uniforms|No names on jerseys", "Pom-poms|Pom poms"],
+      rare: ["Penn State shield|Shield|University mark", "Old Main bell tower|Bell tower", "Blue helmet stripe|Helmet stripe|White helmets", "Joe Paterno's glasses|Paterno glasses|Rolled-up pants", "THON|Four Diamonds", "Keystone", "Elm trees|Elms", "Nittany Lion pushups|Pushups", "Penn State flag"],
+      deepcut: ["Pink and black|Pink#The original school colors, until 1890."],
+      krillion: ["The Obelisk|Obelisk#Built from rock samples from all over Pennsylvania."],
+    }),
+    q("Name an Olympian who was also on a Penn State sports team", {
+      tooclever: ["Cael Sanderson|Cael#Olympic gold — but he wrestled for Iowa State."],
+      schooler: ["David Taylor#Gold in Tokyo.", "Haleigh Washington", "Alyssa Naeher|Naeher", "Joe Kovacs|Kovacs", "Suzie McConnell|Suzie McConnell-Serio", "Matt Anderson", "Kerry McCoy"],
+      rare: ["Alisha Glass", "Megan Hodge|Megan Easy", "Christa Harmotto|Christa Dietzen", "Aaron Russell", "Aaron Brooks", "Max Holt"],
+      deepcut: ["Barney Ewell"],
+      krillion: ["Horace Ashenfelter|Ashenfelter#1952 steeplechase gold, while working for the FBI."],
+    }),
+    q("Name a place to get food within 10 miles of Penn State", {
+      plankton: ["Berkey Creamery|Creamery", "McDonald's|McDonalds", "Chipotle", "Sheetz", "Canyon Pizza|Canyon"],
+      schooler: ["Irving's|Irvings", "Hi-Way Pizza|Highway Pizza", "Waffle Shop|The Waffle Shop", "Ye Olde College Diner|The Diner|College Diner", "Chick-fil-A|Chick fil a|Chickfila", "Starbucks", "Panera", "Dunkin'|Dunkin|Dunkin Donuts", "Taco Bell", "Wendy's|Wendys", "Five Guys", "Insomnia Cookies|Insomnia", "Jersey Mike's|Jersey Mikes", "Qdoba", "Primanti Bros|Primanti Brothers|Primantis", "Mad Mex", "Cozy Thai|Cozy Thai Bistro", "Penn Pide", "Yallah Taco|Yallah", "Sauly Boy's|Sauly Boys", "Champs|Champs Downtown|Champs Sports Grill", "Eat'n Park|Eat n Park", "Olive Garden", "Texas Roadhouse", "Applebee's|Applebees", "Red Robin", "Cracker Barrel", "Panda Express", "Subway", "Burger King", "Pizza Mia", "Domino's|Dominos", "Papa John's|Papa Johns", "Wings Over|Wings Over Happy Valley"],
+      rare: ["Baby's Burgers & Shakes|Babys Burgers|Baby's", "Fiddlehead|Fiddlehead Cafe", "The Corner Room|Corner Room", "Allen Street Grill", "Big Bowl|Big Bowl Noodle House", "Faccia Luna", "Otto's|Ottos", "Happy Valley Brewing|Happy Valley Brewing Company", "Liberty Craft House|Liberty", "Kildare's|Kildares", "The Phyrst|Phyrst", "The Rathskeller|Skeller", "Cafe 210 West|Cafe 210|210", "Inferno|Inferno Brick Oven", "Local Whiskey", "Saint's Café|Saints Cafe", "Café Lemont|Cafe Lemont", "Sowers Harvest Cafe|Sowers Harvest", "Doggie's|Doggies"],
+      deepcut: ["Gamble Mill", "Elk Creek Cafe|Elk Creek", "Kelly's Steak & Seafood|Kellys", "Duffy's Tavern|Duffys"],
+      krillion: ["Herwig's|Herwigs|Herwig's Austrian Bistro#An Austrian bistro, of all things."],
+    }),
+    q("Name a way to get around campus", {
+      plankton: ["Walking|Walk|On foot", "Bus|CATA|CATA bus", "Bike|Bicycle|Biking"],
+      schooler: ["Blue Loop", "White Loop", "Scooter|Electric scooter|E-scooter", "Skateboard|Skateboarding", "Car|Driving", "Uber", "Lyft", "Running|Run", "Longboard|Longboarding", "Electric bike|E-bike", "Red Link"],
+      rare: ["Campus shuttle|Shuttle", "Taxi|Cab", "Rollerblades|Rollerblading|Roller skates", "Moped", "Hoverboard", "Onewheel", "Piggyback ride|Piggyback", "Zipcar", "Golf cart"],
+      deepcut: ["Sled|Sledding", "Unicycle"],
+      krillion: ["Green Link#CATA's other link route."],
+    }),
+    q("Name a Penn State tradition", "d2p5"),
+  ),
+  day(
+    q("Name a job Penn State students may have", {
+      plankton: ["Dining hall worker|Dining hall|Dining services|Food service", "Barista", "Resident Assistant|RA", "Tutor|Tutoring", "Server|Waiter|Waitress|Waiting tables"],
+      schooler: ["Teaching assistant|TA", "Research assistant|Research|Lab assistant", "Lifeguard", "Bartender", "Cashier", "Library assistant|Library worker|Library", "Intern|Internship", "Babysitter|Babysitting|Nanny", "Dog walker|Dog walking", "DoorDash|Delivery driver|Food delivery|Uber Eats|Grubhub", "Pizza delivery", "IT help desk|Help desk|IT", "Front desk|Desk attendant", "Retail|Sales associate", "Bookstore employee|Bookstore", "Rec center staff|Gym staff", "Usher|Stadium usher", "Concessions|Concession stand", "Peer mentor", "Orientation leader|NSO leader", "Tour guide|Campus tour guide", "Grader", "Uber driver|Lyft driver|Rideshare driver"],
+      rare: ["Notetaker|Note taker", "Mail room|Mailroom", "Grounds crew|Landscaping", "Photographer", "Social media manager|Social media intern", "Bouncer", "Host|Hostess", "Line cook|Cook", "Brand ambassador", "Camp counselor", "Referee|IM referee|Intramural referee", "Personal trainer", "Swim instructor", "Ticket office|Ticket sales", "Tailgate parking attendant|Parking attendant", "Dishwasher", "Valet"],
+      deepcut: ["Library shelver|Shelver", "Equipment manager|Student manager", "Dairy barn worker|Barn worker|Farm worker"],
+      krillion: ["Creamery scooper|Creamery worker|Creamery#The job everyone brags about."],
+    }),
+    q("Name something found within Beaver Stadium", {
+      plankton: ["Seats|Bleachers|Bleacher", "Student section", "Field|Turf|Grass", "Goalposts|Goal posts|Field goal posts", "Scoreboard|Video board|Jumbotron"],
+      schooler: ["Fans", "Players", "Blue Band", "Cheerleaders", "Nittany Lion|Mascot|The Lion", "End zone|End zones", "Press box", "Concessions|Concession stands", "Hot dogs|Hot dog", "Pretzels|Pretzel", "Nachos", "Bathrooms|Restrooms|Bathroom", "Ushers|Usher", "Lights|Stadium lights", "Luxury suites|Suites|Skyboxes", "Locker room|Locker rooms", "Tunnel", "Sideline|Sidelines", "Yard lines|Yard markers", "Speakers", "Ramps|Ramp", "Stairs|Steps", "Police|Security", "Coaches", "Referees|Refs", "Footballs|Football", "Flags|American flag", "Gates|Gate", "Ticket scanners", "Water", "Popcorn", "Soda", "Peanuts", "Ice cream|Creamery ice cream", "Beer"],
+      rare: ["Club seats", "Chairbacks", "Field crew|Grounds crew", "Photographers", "TV cameras|Cameras", "Medical tent|First aid", "Lost and found", "Water fountains", "Construction|Renovations", "Merchandise stand|Merch"],
+      deepcut: ["Visitors section|Away section"],
+      krillion: ["Penn State All-Sports Museum|All-Sports Museum|All Sports Museum#Tucked inside the stadium itself."],
+    }),
+    q("Name a historic site, famous statue, or landmark in Pennsylvania", {
+      plankton: ["Liberty Bell", "Independence Hall", "Rocky statue|Rocky Steps|Rocky", "Gettysburg|Gettysburg Battlefield", "Hershey Park|Hersheypark|Hershey"],
+      schooler: ["Valley Forge", "Fallingwater", "Punxsutawney|Gobbler's Knob|Gobblers Knob", "Flight 93 National Memorial|Flight 93 Memorial|Flight 93", "LOVE statue|Love Park|LOVE sculpture", "Betsy Ross House", "Eastern State Penitentiary", "Philadelphia Museum of Art|Art Museum", "Reading Terminal Market", "Philadelphia City Hall|City Hall|William Penn statue", "Old Main", "Lion Shrine|Nittany Lion Shrine", "Point State Park|Fort Pitt", "Duquesne Incline|Monongahela Incline|Incline", "Cathedral of Learning", "Centralia", "Pennsylvania State Capitol|State Capitol|Capitol", "Elfreth's Alley|Elfreths Alley", "Horseshoe Curve", "Little League World Series|Little League"],
+      rare: ["Johnstown Flood National Memorial|Johnstown Flood", "Steamtown", "Kinzua Bridge|Kinzua Viaduct|Kinzua Skywalk", "Washington Crossing", "Fort Necessity", "Drake Well", "Eisenhower National Historic Site|Eisenhower Farm", "Boathouse Row", "Clothespin|Clothespin statue", "Mister Rogers statue|Fred Rogers statue", "Immaculate Reception statue|Franco Harris statue", "Penn's Landing|Penns Landing", "Three Mile Island", "Benjamin Franklin's grave|Ben Franklin grave|Christ Church Burial Ground", "Pennsylvania Military Museum", "Penn's Cave|Penns Cave", "Knoebels", "Lackawanna Coal Mine"],
+      deepcut: ["Curtin Village|Eagle Ironworks", "Cornwall Iron Furnace", "Pennsbury Manor", "Daniel Boone Homestead", "Brandywine Battlefield", "Bushy Run Battlefield"],
+      krillion: ["Boal Mansion#Boalsburg — home to a chapel from Columbus's family."],
+    }),
+    q("Name a place to get food on the Penn State campus", {
+      plankton: ["Berkey Creamery|Creamery", "The HUB|HUB|HUB food court", "Dining hall|Dining commons|Commons", "Starbucks"],
+      schooler: ["Pollock Commons|Pollock|Pollock Dining", "Redifer|Redifer Commons|South Food District", "Findlay|Findlay Commons|East Food District", "Warnock|Warnock Commons|North Food District", "Waring|Waring Commons|West Food District", "Chick-fil-A|Chick fil a|Chickfila", "Panda Express|Panda", "Sbarro", "The Market|Market|Convenience store", "Nittany Lion Inn"],
+      rare: ["Burger King", "Subway", "Au Bon Pain", "Edge Coffee Bar|Edge", "Blue Chip Bistro", "Penn Stater|The Penn Stater", "Food trucks|Food truck", "Vending machine|Vending machines", "Hintz Family Alumni Center|Alumni Center"],
+      deepcut: ["Whiskers|Whiskers Lounge"],
+      krillion: ["Penn State Meats Laboratory|Meats Lab|Meat Lab#The animal science folks sell steaks."],
+    }),
+    q("Name something you'd bring to a White Out game", {
+      plankton: ["White shirt|White t-shirt|White clothes|White", "Phone", "Ticket|Student ticket|Mobile ticket|Tickets"],
+      schooler: ["Student ID|ID|id+ card", "Clear bag", "Hand warmers", "Gloves", "Hat|Beanie", "Scarf", "Hoodie|White hoodie|Sweatshirt", "Jacket|Coat", "Poncho|Rain poncho", "Face paint|White face paint", "Pom-poms|Pom poms", "Friends", "Voice", "Sign|Poster", "Flag", "Cash|Money|Wallet", "Sunglasses", "Phone charger|Portable charger|Battery pack", "Chapstick|Lip balm", "Blanket"],
+      rare: ["Earplugs", "White overalls|Overalls", "White wig|Wig", "Body paint", "Beads", "Binoculars", "Seat cushion", "Gum", "Hand sanitizer", "Tissues", "Energy|Spirit"],
+      deepcut: ["Rally towel|Towel"],
+      krillion: ["Long johns|Thermals|Thermal underwear#Night games in Happy Valley get cold."],
+    }),
+    q("Name a fraternity or sorority at Penn State", {
+      plankton: ["Sigma Chi", "Phi Kappa Psi|Phi Psi", "Kappa Kappa Gamma|Kappa|KKG", "Alpha Phi"],
+      schooler: ["Sigma Nu", "Sigma Pi", "Sigma Phi Epsilon|SigEp|Sig Ep", "Phi Gamma Delta|FIJI|Fiji", "Phi Delta Theta|Phi Delt", "Pi Kappa Alpha|Pike", "Kappa Sigma|Kappa Sig", "Alpha Tau Omega|ATO", "Tau Kappa Epsilon|TKE|Teke", "Sigma Alpha Epsilon|SAE", "Alpha Epsilon Pi|AEPi|AEPI", "Delta Chi", "Lambda Chi Alpha|Lambda Chi", "Theta Chi", "Delta Tau Delta|Delt|Delts", "Delta Upsilon|DU", "Kappa Delta Rho|KDR", "Alpha Chi Omega|AXO|Alpha Chi", "Alpha Delta Pi|ADPi|ADPI", "Alpha Omicron Pi|AOPi|AOPI", "Alpha Xi Delta|AXiD|Alpha Xi", "Chi Omega|Chi O", "Delta Delta Delta|Tri Delt|Tri Delta|DDD", "Delta Gamma|DG|Dee Gee", "Delta Zeta|DZ", "Gamma Phi Beta|Gamma Phi", "Kappa Alpha Theta|Theta", "Kappa Delta|KD", "Phi Mu", "Pi Beta Phi|Pi Phi", "Zeta Tau Alpha|Zeta|ZTA", "Sigma Kappa|Sig Kap", "Alpha Gamma Delta|Alpha Gam|AGD"],
+      rare: ["Pi Kappa Phi|Pi Kapp", "Phi Kappa Sigma|Skulls", "Alpha Chi Rho|Crow|AXP", "Alpha Sigma Phi|Alpha Sig", "Theta Delta Chi", "Zeta Beta Tau|ZBT", "Zeta Psi", "Acacia", "Chi Phi", "Phi Sigma Kappa|Phi Sig", "Sigma Alpha Mu|Sammy", "Phi Kappa Theta|Phi Kap", "Phi Sigma Sigma|Phi Sig Sig", "Sigma Delta Tau|SDT", "Alpha Phi Alpha", "Kappa Alpha Psi", "Omega Psi Phi", "Phi Beta Sigma", "Alpha Kappa Alpha|AKA", "Delta Sigma Theta", "Zeta Phi Beta", "Sigma Gamma Rho"],
+      deepcut: ["Alpha Zeta", "Delta Sigma Phi", "Beta Sigma Beta", "Phi Kappa Tau"],
+      krillion: ["Triangle#The fraternity for engineers, architects and scientists."],
+    }),
+    q("Name a street in/around Penn State", "d3p4"),
+  ),
+  day(
+    q("Name a school Penn State has beaten (in any sport) since 2000", {
+      plankton: ["Pitt|Pittsburgh|University of Pittsburgh", "Ohio State|OSU", "Michigan", "Rutgers"],
+      schooler: ["Michigan State|MSU", "Iowa", "Nebraska", "Wisconsin", "Maryland", "Indiana", "Purdue", "Illinois", "Minnesota", "Northwestern", "Temple", "USC|Southern California", "UCLA", "Oregon", "Washington", "Notre Dame", "Syracuse", "West Virginia|WVU", "Lehigh", "Oklahoma State", "Villanova"],
+      rare: ["Utah#Rose Bowl, January 2023.", "Ole Miss#Peach Bowl, December 2023.", "SMU", "Boise State", "LSU", "Tennessee", "Texas A&M", "Memphis", "Boston College", "Texas", "Stanford", "Cal|California", "BYU", "Louisville", "Arizona State", "Bucknell", "Penn|UPenn", "Cornell", "Navy", "Army", "Appalachian State", "Auburn", "Delaware", "Kent State", "Bowling Green", "Akron", "Central Michigan", "Ball State", "Duquesne", "Saint Francis|St. Francis", "Robert Morris", "Iowa State"],
+      deepcut: ["Georgia State", "UMass|Massachusetts"],
+      krillion: ["Florida State|FSU#The triple-overtime Orange Bowl, January 2006."],
+    }),
+    q("Name a spot to buy alcohol in State College", {
+      plankton: ["Fine Wine & Good Spirits|Fine Wine and Good Spirits|State store|Liquor store", "Beer distributor|Distributor", "Bars|A bar|Bar"],
+      schooler: ["The Phyrst|Phyrst", "Cafe 210 West|Cafe 210|210", "Champs|Champs Downtown|Champs Sports Grill", "Kildare's|Kildares", "Zeno's|Zenos|Zeno's Pub", "Doggie's|Doggies|Doggie's Pub", "Primanti Bros|Primantis", "Bar Bleu", "Local Whiskey", "Indigo", "Chumley's|Chumleys", "The Saloon|Saloon", "Mad Mex", "Liberty Craft House|Liberty", "Giant|Giant Food Stores", "Sheetz", "Weis|Weis Markets", "Happy Valley Brewing|Happy Valley Brewing Company"],
+      rare: ["Shandygaff", "Bill Pickle's Tap Room|Bill Pickles|Pickles", "Otto's|Ottos", "Inferno|Inferno Brick Oven", "Allen Street Grill", "The Corner Room|Corner Room", "Faccia Luna", "Nittany Lion Inn", "Penn Stater|The Penn Stater", "Beaver Stadium"],
+      deepcut: ["Big Spring Spirits", "Elk Creek Cafe|Elk Creek"],
+      krillion: ["The Rathskeller|Skeller|The Skeller|Rathskeller#Pouring since 1933."],
+    }),
+    q("Name an item offered at the market", {
+      plankton: ["Chips", "Candy", "Soda|Pop", "Water|Bottled water"],
+      schooler: ["Energy drinks|Monster|Red Bull|Celsius", "Ice cream|Creamery ice cream|Pints", "Sandwiches|Sandwich|Wraps", "Salad|Salads", "Sushi", "Fruit|Bananas|Apples", "Yogurt", "Milk|Chocolate milk", "Cereal", "Ramen|Cup Noodles", "Mac and cheese|Easy Mac", "Frozen meals|Frozen food", "Pizza", "Coffee", "Granola bars|Protein bars", "Pop-Tarts|Poptarts", "Cookies", "Gum", "Gatorade", "Bagels|Bagel", "Muffins|Muffin", "Hummus", "Cheese sticks|String cheese", "Goldfish", "Popcorn", "Doritos", "Cheez-Its|Cheez Its", "Oreos", "Hot Pockets", "Starbucks drinks|Frappuccino", "Snacks"],
+      rare: ["Toothpaste|Toiletries", "Shampoo", "Laundry detergent", "Advil|Tylenol|Medicine", "Tastykakes|Tastykake", "Herr's|Herrs", "Utz", "Pickles", "Hard-boiled eggs", "Smoothies", "Iced tea|Arizona", "Kombucha", "Trail mix", "Beef jerky|Jerky", "Pretzels"],
+      deepcut: ["Batteries", "Phone charger"],
+      krillion: ["Uncrustables#A dorm-room staple."],
+    }),
+    q("Name something you'd see at THON", {
+      plankton: ["Dancers", "Kids|Children|THON kids|Four Diamonds families|Families", "Bryce Jordan Center|BJC"],
+      schooler: ["Four Diamonds", "Line dance", "Canning|Cans", "Morale|Morale captains", "Final Four", "Total reveal|The total|Reveal", "Music|DJ|DJs", "Signs|Posters", "Costumes|Themed outfits", "THON shirts|Shirts|Merch", "Volunteers", "Committees", "Fraternities|Sororities|Greek life", "Food", "Tears|Crying", "Pep rally", "Glow sticks", "FTK|For The Kids", "46 hours", "Donations|Money"],
+      rare: ["Hair donation|Haircuts|Hair cutting", "Talent show", "Bands|Live bands", "Massages", "Security", "Stuffed animals", "Video board|Jumbotron"],
+      deepcut: ["Hula hoops"],
+      krillion: ["Family Hour|Family hour#The hour nobody gets through dry-eyed."],
+    }),
+    q("Name an app every Penn State student has on their phone", {
+      plankton: ["Canvas", "Instagram|Insta|IG", "Snapchat|Snap", "GroupMe"],
+      schooler: ["TikTok", "Venmo", "Spotify", "Penn State Go|PSU Go", "LionPATH", "Uber", "Lyft", "DoorDash", "Grubhub", "Outlook|Email", "Microsoft Teams|Teams", "Zoom", "Transit|CATA app|CATA", "Messages|iMessage", "YouTube", "Netflix", "BeReal", "Find My|Find My Friends|Life360", "Duo|Microsoft Authenticator|Authenticator", "Google Drive", "Notion", "ChatGPT", "Quizlet", "Chegg", "Ticketmaster"],
+      rare: ["Fizz", "Yik Yak|YikYak", "Starfish", "Pinterest", "Hinge|Tinder|Bumble", "Twitter|X", "Calendar", "Weather app|Weather", "Apple Pay|Cash App|Zelle", "Discord", "Strava"],
+      deepcut: ["LinkedIn", "Handshake"],
+      krillion: ["AccuWeather#Headquartered right in State College."],
+    }),
+    q("Name something you'd find in Pattee Library", {
+      plankton: ["Books|Book", "Computers|Computer", "Students|People", "Desks|Desk|Tables"],
+      schooler: ["Printers|Printer|Printing", "Study rooms|Study room|Group study rooms", "Knowledge Commons", "The stacks|Stacks|Bookshelves", "Librarians|Librarian", "Quiet floor|Quiet study", "Whiteboards|Whiteboard", "Outlets|Chargers", "Couches|Couch|Chairs", "Coffee|Cafe", "Scanners|Scanner", "Magazines|Newspapers|Periodicals", "Bathrooms", "Elevators|Elevator", "Wi-Fi|WiFi", "Textbooks on reserve|Course reserves|Reserves"],
+      rare: ["Maps|Maps Library", "Microfilm|Microfiche", "Special Collections|Eberly Family Special Collections Library", "Media|Media Commons|DVDs", "3D printers|3D printer", "Laptops for loan|Laptop loan|Laptops", "Art|Murals", "Exhibits", "Help desk|Circulation desk"],
+      deepcut: ["Penn State University Archives|University Archives|Archives"],
+      krillion: ["Paterno Library|Paterno#Pattee and Paterno are connected — it counts."],
+    }),
+    q("Name a B1G mascot (current or past)", "d3p2"),
+  ),
+  day(
+    q("Name an apartment complex in State College", {
+      plankton: ["The Rise|Rise", "The Metropolitan|Metropolitan|The Metro|Metro", "Beaver Hill"],
+      schooler: ["Penn Tower", "The Legacy|Legacy", "The Station|Station", "Here State College|Here|HERE", "Calder Commons", "The Retreat|Retreat", "Lions Crossing|Lion's Crossing", "The Pointe|Pointe", "Blue Course Commons", "The Heights|Heights", "Park Crest Terrace|Park Crest"],
+      rare: ["Cedarbrook|Cedarbrook Apartments", "Toftrees|Toftrees Apartments", "Nittany Apartments", "Graduate State College|The Graduate"],
+      deepcut: ["Eastview Terrace#Technically a dorm."],
+      krillion: ["Vairo Village"],
+    }),
+    q("Name a Penn State football rival (any era)", {
+      plankton: ["Pitt|Pittsburgh", "Ohio State|OSU", "Michigan"],
+      schooler: ["Michigan State|MSU#They play for the Land Grant Trophy.", "Nebraska", "Iowa", "Maryland", "Rutgers", "Syracuse", "West Virginia|WVU", "Notre Dame", "Alabama", "Temple", "Minnesota", "Wisconsin", "Indiana", "Illinois", "Purdue", "Northwestern"],
+      rare: ["Boston College|BC", "Miami", "Navy", "Army", "Penn|UPenn", "Lehigh", "Cornell", "USC", "Oregon", "UCLA", "Washington"],
+      deepcut: ["Colgate", "Dickinson"],
+      krillion: ["Bucknell#Penn State's first-ever opponent, back in 1881."],
+    }),
+    q("Name something students do on Old Main lawn", {
+      plankton: ["Study|Studying|Homework", "Nap|Napping|Sleep", "Sled|Sledding", "Snowball fight|Snowball fights"],
+      schooler: ["Tan|Tanning|Sunbathe|Sunbathing|Lay out", "Picnic|Picnics", "Frisbee|Throw a frisbee", "Play catch|Throw a football|Football", "Hammock|Hammocking", "Spikeball", "Read|Reading", "Take pictures|Photos|Graduation photos|Grad pics", "Protest|Rally|Protests", "Yoga", "Eat|Eat lunch|Lunch", "Hang out|Chill", "People watch|People watching", "Build a snowman|Snowman", "Play guitar|Music", "Soccer", "Cornhole", "Walk|Walk to class|Walk the dog"],
+      rare: ["Snow angels", "Kite|Fly a kite", "Meditate|Meditating", "Chalk|Chalking", "Campus tours|Tour", "Wiffle ball", "Draw|Sketch|Paint", "Pet dogs|Dogs", "Roll down the hill|Rolling down the hill", "Stargaze"],
+      deepcut: ["Juggle|Juggling"],
+      krillion: ["Slackline|Slacklining#Tied between two elms, probably."],
+    }),
+    q("Name something Penn State students complain about", {
+      plankton: ["Parking", "The weather|Weather|Cold|Snow|Wind", "Tuition|Cost|Money", "Dining hall food|Food|Dining hall"],
+      schooler: ["CATA|Buses|The bus|Bus", "LionPATH", "Construction", "Wi-Fi|WiFi|Internet", "8 a.m. classes|8am|8 AM classes|Early classes", "Walking|Hills|Long walks", "Lines|Long lines", "Laundry", "Roommates|Roommate", "Finals|Exams|Midterms", "Student tickets|Ticket prices|Tickets", "Canvas", "Professors|Professor", "Homework|Assignments", "Rent", "Housing|Dorms", "Losing to Ohio State|Ohio State|Losing", "Rain", "Traffic|Game day traffic", "Gen eds", "Meal plan|LionCash", "Textbook prices|Textbooks", "Noise", "Group projects", "Registration|Scheduling|Waitlists", "Sleep|No sleep", "Crowds|Crowded"],
+      rare: ["Printing", "Advisors|Advisor", "Elevators", "Spotted lanternflies|Lanternflies|Bugs", "Scooters|Bikes on sidewalks", "Alumni on game days|Tourists", "Old Main lawn closed|Lawn closed", "Gym crowds|Crowded gym", "Bathrooms", "Heat in the dorms|No AC|Heat"],
+      deepcut: ["Sirens|Train horns"],
+      krillion: ["Fire alarms|Fire alarm|Fire drills#3 a.m., February, East Halls."],
+    }),
+    q("Name something you'd order at Sheetz", {
+      plankton: ["MTO|Made to order", "Fries|French fries", "Coffee", "Hot dog|Hot dogs"],
+      schooler: ["Sub|Hoagie|Sandwich", "Burger|Cheeseburger", "Boom Boom Sauce|Boom Boom", "Mac and cheese bites|Mac n cheese bites|Mac bites", "Mozzarella sticks|Mozz sticks", "Pretzel bites", "Quesadilla", "Chicken tenders|Chicken fingers|Tenders", "Pizza", "Breakfast sandwich|Breakfast", "Energy drink|Monster|Red Bull", "Fountain soda|Soda", "Milkshake|Shake", "Smoothie", "Burrito", "Nachos", "Onion rings", "Jalapeño poppers|Jalapeno poppers|Poppers", "Wings|Boneless wings", "Salad", "Gas", "Snacks|Candy|Chips", "Iced coffee", "Frozen drink|Slushie|Frozen cappuccino", "Mac and cheese", "Bowl|Rice bowl"],
+      rare: ["Sheetz Bros. Coffeez|Sheetz Bros|Coffeez", "Shweetz", "Lottery tickets|Lottery", "Beer", "Breakfast burrito", "Hash browns|Hashbrowns", "Loaded fries|Cheese fries", "Chicken sandwich", "Cookies|Cookie", "Donuts|Donut"],
+      deepcut: ["Car wash"],
+      krillion: ["Shmuffin#Sheetz's own breakfast sandwich."],
+    }),
+    q("Name an intramural sport", {
+      plankton: ["Basketball", "Flag football", "Volleyball", "Soccer|Indoor soccer"],
+      schooler: ["Softball", "Dodgeball", "Ultimate frisbee|Ultimate|Frisbee", "Kickball", "Floor hockey", "Ice hockey|Hockey", "Broomball", "Tennis", "Racquetball", "Badminton", "Pickleball", "Table tennis|Ping pong", "Wiffle ball|Wiffleball", "Cornhole", "Golf", "Swimming", "Bowling", "Esports|Video games", "Wrestling", "Spikeball", "Beach volleyball|Sand volleyball"],
+      rare: ["Water polo", "Squash", "Handball", "5K|Cross country|Running", "Bench press|Powerlifting", "Disc golf", "Battleship"],
+      deepcut: ["Billiards|Pool", "Darts"],
+      krillion: ["Inner tube water polo|Innertube water polo#Exactly what it sounds like."],
+    }),
+    q("Name a Penn State club", "d7p7"),
+  ),
 ];
 
 // Expand the compact format into { id, text, answers: [{answer, tier, aliases, quip}] }.
@@ -399,8 +626,10 @@ const parse = entry => {
   const [answer, ...aliases] = names.split('|').map(s => s.trim()).filter(Boolean);
   return { answer, aliases, ...(quip ? { quip: quip.trim() } : {}) };
 };
+// A prompt whose tiers are an id like 'd3p1' reuses that prompt's answer list.
+const tiersFor = p => typeof p.tiers === 'string' ? DAYS[+p.tiers.split('p')[0].slice(1) - 1][+p.tiers.split('p')[1] - 1].tiers : p.tiers;
 export const BANK = DAYS.map((prompts, d) => prompts.map((p, i) => ({
   id: `d${d + 1}p${i + 1}`,
   text: p.text,
-  answers: Object.entries(p.tiers).flatMap(([tier, list]) => list.map(e => ({ ...parse(e), tier }))),
+  answers: Object.entries(tiersFor(p)).flatMap(([tier, list]) => list.map(e => ({ ...parse(e), tier }))),
 })));

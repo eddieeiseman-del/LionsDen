@@ -1,6 +1,6 @@
 # Question review checklist
 
-The bank in `src/puzzles.mjs` has **7 days · 49 prompts · ~2,300 accepted answers** (plus nicknames and alternate spellings). Most answers are well-established facts. The items below are the ones worth checking before launch, because they are recent, obscure, or memory-dependent. If one is wrong, delete it or fix it in `src/puzzles.mjs`, then run `npm test`.
+The bank in `src/puzzles.mjs` has **12 days · 84 prompts · ~3,800 accepted answers** (plus nicknames and alternate spellings). Most answers are well-established facts. The items below are the ones worth checking before launch, because they are recent, obscure, or memory-dependent. If one is wrong, delete it or fix it in `src/puzzles.mjs`, then run `npm test`.
 
 **Tier placement is a judgment call throughout.** In the original game, tiers reflect how often players actually give an answer. Here they're my best guess at how a typical Penn State student would answer. Adjust freely, especially after you see real play.
 
@@ -48,3 +48,21 @@ About 560 answers were added, many of them casual student answers (LionPATH, Nat
 
 ## Deliberately generous "Overthinker" answers
 A few Overthinker (15-point) answers are technically wrong but are what students actually type: Cael Sanderson (won his titles at Iowa State), Black panther / Liger / White tiger, Punxsutawney Phil, Pre-med, Undecided, Computer Science, Big Ten Network, Philadelphia Cream Cheese, Air fryer, Snow day, State College / Happy Valley as "towns near State College", and Freshmen as campus wildlife. Delete any you'd rather not reward.
+
+## Days 8-12: the Penn State student's questions
+Days 8-12 use the prompts from the "PSU Krillion questions" doc, worded exactly as written, plus 11 more in the same style (residence-hall-and-Sheetz energy). The student wrote the questions; the answer lists are mine, so they're the part to check. Where a doc question matched an existing prompt, the existing answer list is reused (majors, traditions, streets, B1G mascots, clubs), and three older prompts now use the doc's wording ("famous Penn State alum", "sports facility", "Pennsylvania sports team").
+
+**Not in the game yet:** "Name an artist or band who has performed on the Penn State campus". I don't know the concert history well enough to write a fair list. Send me 20-40 names (and which one is the Legend) and it goes in.
+
+**Most likely to need fixes** (local, recent or memory-dependent):
+- **Residence halls:** the East/South/North hall names beyond the well-known ones (Pennypacker, Stone, Fisher, Leete, Runkle, Beam, Lyons).
+- **Football songs:** everything except Zombie Nation, the fight songs, the Alma Mater and the anthem. Is Sweet Caroline / Mr. Brightside / Sandstorm actually played at Beaver Stadium?
+- **Stores, food and bars:** chains (Trader Joe's, Best Buy, Five Guys, Red Robin…) and local spots (Sauly Boy's, Penn Pide, Yallah Taco, Herwig's, Fiddlehead, Gamble Mill, Shandygaff, Inferno, Liberty Craft House). Delete anything closed.
+- **Food on campus:** Chick-fil-A, Panda Express, Sbarro, Burger King, Subway, Au Bon Pain, Edge Coffee Bar, Blue Chip Bistro, Whiskers, and the Meats Lab Legend.
+- **"The market":** I read this as the campus convenience stores. Swap the list if it means something else.
+- **Olympians:** Max Holt and Aaron Brooks (Paris 2024).
+- **Apartments:** the whole list, and the Legend (Vairo Village).
+- **Apps:** Grubhub (campus mobile ordering), Fizz, Transit, and whether Penn State uses Duo or Microsoft Authenticator.
+- **CATA:** Red Link and the Legend, Green Link.
+- **THON:** Massages, Hula hoops.
+- **Schools beaten since 2000:** the non-football ones (Stanford, Cal, BYU, Louisville, Texas from volleyball; Cornell, Navy, Army, Penn, Bucknell from wrestling).
