@@ -14,6 +14,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0002_pause.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0003_players.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0004_misses.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0005_answer_store.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -157,4 +158,64 @@ test('the answer finder can read unlisted answers as JSON with the admin key',as
   assert.equal((await worker.fetch(new Request('http://localhost:3051/admin/misses.json'),s.env,{})).status,404);
   const data=await (await worker.fetch(new Request('http://localhost:3051/admin/misses.json?key=test-key-123'),s.env,{})).json();
   assert.equal(data.misses[0].answer,'some unlisted thing');assert.equal(data.misses[0].prompt,puzzleFor(game.date).prompts[0].text);assert.equal(data.misses[0].tries,1);
+});
+test('unlisted answers: verified by the model, saved, reused, and wrong guesses cached',async()=>{
+  const { clearCache } = await import('../src/answer-store.mjs');clearCache();
+  const calls=[];let reply=null;
+  const fake={beta:{messages:{parse:async params=>{calls.push(params);if(reply instanceof Error)throw reply;return{stop_reason:'end_turn',parsed_output:reply}}}}};
+  const a=service();a.env.ANTHROPIC_CLIENT=fake;
+  let{body:game}=await a.call('/api/start',{});const prompt=puzzleFor(game.date).prompts[0];
+  // 1. A correct answer that isn't listed: the model confirms it, the player scores, it's stored.
+  reply={is_valid:true,canonical_name:'Zebra Test Answer',rarity_score:55,reason:'Correct.'};
+  let r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'zebra test answr'});
+  assert.equal(r.body.result.answer,'Zebra Test Answer');assert.equal(r.body.result.tier,'rare');assert.equal(r.body.result.score,60);assert.equal(r.body.result.verified,true);
+  assert.equal(calls.length,1);assert.equal(calls[0].model,'claude-opus-5-5');assert.match(calls[0].messages[0].content,/zebra test answr/);
+  const row=await a.env.DB.prepare('SELECT * FROM bank_answers WHERE canonical_name=?').bind('Zebra Test Answer').first();
+  assert.equal(row.source,'ai_verified');assert.equal(row.rarity_score,55);assert.equal(row.hit_count,1);
+  assert.ok(await a.env.DB.prepare("SELECT 1 FROM bank_aliases WHERE alias='zebra test answr'").first());
+  // 2. Another player types the same thing: matched from the store, no model call.
+  const b=service();b.env.DB=a.env.DB;b.env.ANTHROPIC_CLIENT=fake;clearCache();
+  let{body:g2}=await b.call('/api/start',{});
+  r=await b.call('/api/answer',{runId:g2.runId,round:0,answer:'Zebra Test Answer'});
+  assert.equal(r.body.result.score,60);assert.equal(calls.length,1);
+  assert.equal((await a.env.DB.prepare('SELECT hit_count FROM bank_answers WHERE canonical_name=?').bind('Zebra Test Answer').first()).hit_count,2);
+  // 3. A wrong guess is rejected once by the model, then from the cache.
+  reply={is_valid:false,canonical_name:'',rarity_score:1,reason:'Not a match.'};
+  await b.call('/api/next',{runId:g2.runId});
+  r=await b.call('/api/answer',{runId:g2.runId,round:1,answer:'Qxv Wrongo Zzq'});assert.equal(r.body.rejected,true);assert.equal(calls.length,2);
+  r=await b.call('/api/answer',{runId:g2.runId,round:1,answer:'qxv wrongo zzqs'});assert.equal(r.body.rejected,true);assert.equal(calls.length,2,'cached rejection costs no call');
+  assert.equal((await a.env.DB.prepare('SELECT times FROM rejected_answers').first()).times,2);
+  // 4. The model names an answer that's already listed: the player's spelling becomes an alias.
+  const p1=puzzleFor(game.date).prompts[1], listed=p1.answers.find(x=>x.tier==='schooler')||p1.answers[0];
+  reply={is_valid:true,canonical_name:listed.answer,rarity_score:30,reason:'Same thing.'};
+  r=await b.call('/api/answer',{runId:g2.runId,round:1,answer:'Qqzz Nickname'});
+  assert.equal(r.body.result.answer,listed.answer);assert.equal(r.body.result.tier,listed.tier);
+  const alias=await a.env.DB.prepare("SELECT canonical_key FROM bank_aliases WHERE alias='Qqzz Nickname'").first();assert.ok(alias);
+  // 5. A failed check rejects without caching, so it can be tried again.
+  reply=new Error('timeout');
+  await b.call('/api/next',{runId:g2.runId});
+  r=await b.call('/api/answer',{runId:g2.runId,round:2,answer:'Pqxv Freshy Gzz'});assert.equal(r.body.rejected,true);
+  assert.equal(await a.env.DB.prepare("SELECT 1 FROM rejected_answers WHERE raw='Pqxv Freshy Gzz'").first(),null);
+  // 6. Per-run limit stops further calls.
+  b.env.VALIDATIONS_PER_RUN='0';const before=calls.length;
+  r=await b.call('/api/answer',{runId:g2.runId,round:2,answer:'Kqxv Anoth Gzz'});assert.equal(r.body.rejected,true);assert.equal(calls.length,before);
+  // 7. pending_review answers don't score until approved.
+  const qk=(await import('../src/answer-store.mjs')).questionKey(puzzleFor(game.date).prompts[2].text);
+  await a.env.DB.prepare("INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,source,created_at,updated_at) VALUES(?,?,?,?,?,?,1,1)").bind(qk,'pendingthingx','Pending Thing X','q','rare','pending_review').run();clearCache();
+  r=await b.call('/api/answer',{runId:g2.runId,round:2,answer:'Pending Thing X'});assert.equal(r.body.rejected,true);
+  // The answer sheet includes stored answers.
+  b.env.VALIDATIONS_PER_RUN='10';
+});
+test('admin can approve pending answers and remove stored ones',async()=>{
+  const { clearCache, questionKey } = await import('../src/answer-store.mjs');clearCache();
+  const s=service();s.env.ADMIN_KEY='test-key-123';const{body:game}=await s.call('/api/start',{});const p=puzzleFor(game.date).prompts[0],qk=questionKey(p.text);
+  await s.env.DB.prepare("INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,source,created_at,updated_at) VALUES(?,?,?,?,?,?,1,1)").bind(qk,'pendingonex','Pending One X',p.text,'rare','pending_review').run();
+  const post=(action,a,key='test-key-123')=>worker.fetch(new Request('http://localhost:3051/admin',{method:'POST',body:new URLSearchParams({key,q:qk,a,action})}),s.env,{});
+  assert.equal((await post('approve','pendingonex','wrong-key-12')).status,404);
+  const page=await (await worker.fetch(new Request('http://localhost:3051/admin?key=test-key-123'),s.env,{})).text();assert.match(page,/Pending One X/);assert.match(page,/waiting for review/);
+  assert.equal((await post('approve','pendingonex')).status,303);
+  let r=await s.call('/api/answer',{runId:game.runId,round:0,answer:'Pending One X'});assert.equal(r.body.result.score,60);
+  await post('remove','pendingonex');clearCache();
+  assert.equal(await s.env.DB.prepare("SELECT 1 FROM bank_answers WHERE canonical_key='pendingonex'").first(),null);
+  assert.equal((await s.env.DB.prepare("SELECT reason FROM rejected_answers WHERE input_key='pendingonex'").first()).reason,'Removed by admin');
 });

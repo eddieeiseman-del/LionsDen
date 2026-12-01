@@ -1,7 +1,9 @@
 import { SITE } from './config.mjs';
 import { homePage, infoPage } from './html.mjs';
 import { loadBank, currentBank, bankVersion, bankStatus } from './bank.mjs';
-import { TIERS, normalize, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
+import { TIERS, normalize, looseKey, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
+import { questionKey, answerKey, storedAnswers, mergeAnswers, exactLookup, recordHit, saveVerified, cachedRejection, cacheRejection, tierForRarity, forget } from './answer-store.mjs';
+import { validateAnswer, validatorEnabled } from './validator.mjs';
 
 const cache = new Map();
 const json = (data, status = 200, extra = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...extra } });
@@ -103,7 +105,8 @@ async function api(request, env, url, ctx) {
     const said = (await env.DB.prepare("SELECT a.round,a.answer,COUNT(*) AS n FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' GROUP BY a.round,a.answer").bind(run.date).all()).results;
     const totals = Array(7).fill(0); said.forEach(x => totals[x.round] += x.n);
     const pct = (round, answer) => { const n = said.find(x => x.round === round && x.answer === answer)?.n || 0; return totals[round] ? Math.round(n / totals[round] * 100) : null; };
-    return json({ prompts: puzzle.prompts.map((p, round) => ({ ...p, players: totals[round], answers: p.answers.map(a => ({ ...a, score: TIERS[a.tier].score, percent: pct(round, a.answer) })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 2 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
+    const lists = await Promise.all(puzzle.prompts.map(async p => mergeAnswers(p.answers, await storedAnswers(env, questionKey(p.text)))));
+    return json({ prompts: puzzle.prompts.map((p, round) => ({ ...p, players: totals[round], answers: lists[round].map(a => ({ ...a, score: TIERS[a.tier].score, percent: pct(round, a.answer) })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 2 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
   }
   if (request.method === 'GET' && path === '/api/me') return json(player ? await me(env, player) : { player: false });
   if (request.method === 'GET' && path === '/api/leaderboard') return json(await leaderboard(env, date, player));
@@ -153,12 +156,14 @@ async function api(request, env, url, ctx) {
     // A small network grace period applies only to the client's timed submission.
     // A late manual request cannot revive an expired answer window.
     const timely = !late || (data.timeout === true && Date.now() <= run.round_start + ROUND_MS + 1500);
-    const match = raw && timely ? matchAnswer(raw,prompt.answers) : null;
-    // Unlisted answers are kept so the answer bank can grow from what players really type.
+    const qKey = questionKey(prompt.text), answers = mergeAnswers(prompt.answers, await storedAnswers(env, qKey));
+    let match = raw && timely ? matchAnswer(raw, answers) : null;
+    if (!match && raw && timely) match = await resolveUnlisted(env, run, prompt, qKey, answers, raw);
+    // Answers nobody could confirm are kept so the bank can grow from what players really type.
     if (!match && raw && timely) await env.DB.prepare('INSERT INTO misses(date,prompt,raw,player,created_at) VALUES(?,?,?,?,?)').bind(run.date, prompt.text, raw.slice(0, 120), player || null, Date.now()).run().catch(e => console.error('miss log failed:', e.message));
     if (!match && raw && !late && !data.timeout) return json({ rejected: true, message: `“${raw}”: not on our list. try again` });
     if (match?.correction && data.confirm !== true && !late && !data.timeout && data.previewCorrection !== false) return json({ correction: match.answer, original: raw });
-    const result = { round: run.next_round, rawAnswer: raw || null, answer: match?.answer || null, tier: match?.tier || null, score: match ? TIERS[match.tier].score : 0, quip: match?.quip || null, promptText: prompt.text };
+    const result = { round: run.next_round, rawAnswer: raw || null, answer: match?.answer || null, tier: match?.tier || null, score: match ? TIERS[match.tier].score : 0, quip: match?.quip || (match?.verified ? 'Not on our list yet, but it checks out. Added!' : null), promptText: prompt.text, ...(match?.verified ? { verified: true } : {}) };
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare('INSERT OR IGNORE INTO answers(run_id,round,raw_answer,answer,tier,score,created_at) SELECT id,?,?,?,?,?,? FROM runs WHERE id=? AND next_round=? AND round_start IS NOT NULL AND completed=0').bind(result.round,result.rawAnswer,result.answer,result.tier,result.score,now,run.id,result.round),
@@ -166,6 +171,7 @@ async function api(request, env, url, ctx) {
     ]);
     const fresh = await state(env, await ownRun(env,run.id,player));
     const accepted = fresh.results.find(r => r.round === result.round);
+    if (match && accepted?.answer === match.answer) later(ctx, recordHit(env, qKey, prompt.text, match).catch(e => console.error('hit count failed:', e.message)));
     const share = accepted?.answer ? await answerShare(env, run.date, result.round, accepted.answer) : null;
     return json({ result: { ...result, ...accepted, share }, state: fresh });
   }
@@ -200,22 +206,76 @@ async function embedded(path) {
   if (!file) return new Response('Not found', { status: 404 });
   return new Response(Uint8Array.from(atob(file[1]), c => c.charCodeAt(0)), { headers: { 'Content-Type': file[0] } });
 }
+const later = (ctx, promise) => ctx?.waitUntil ? ctx.waitUntil(promise) : promise;
+const limitOf = (value, fallback) => { const n = parseInt(value, 10); return n >= 0 ? n : fallback; };
+
+/**
+ * An answer the matcher didn't find: check the store again (another server may have just added
+ * it), then the rejection cache, then ask the model. Returns a match or null.
+ */
+async function resolveUnlisted(env, run, prompt, qKey, answers, raw) {
+  const key = looseKey(raw);
+  if (!key || key.length < 2 || raw.length > 80) return null;
+  const known = await exactLookup(env, qKey, key);
+  if (known && known.source !== 'pending_review') {
+    const list = mergeAnswers(prompt.answers, await storedAnswers(env, qKey, { fresh: true }));
+    const hit = list.find(a => answerKey(a.answer) === known.canonical_key);
+    if (hit) return { ...hit, correction: false };
+  }
+  if (known || await cachedRejection(env, qKey, key) || !validatorEnabled(env)) return null;
+  // Cost limits: per run and per day.
+  if ((run.validations || 0) >= limitOf(env.VALIDATIONS_PER_RUN, 10)) return null;
+  const day = await env.DB.prepare('INSERT INTO validation_usage(day,calls) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1 RETURNING calls').bind(run.date).first();
+  if (day.calls > limitOf(env.VALIDATIONS_PER_DAY, 3000)) return null;
+  await env.DB.prepare('UPDATE runs SET validations=validations+1 WHERE id=?').bind(run.id).run();
+  const verdict = await validateAnswer(env, prompt.text, raw, answers.map(a => a.answer));
+  if (!verdict) return null;
+  if (!verdict.is_valid) { await cacheRejection(env, qKey, key, raw, verdict.reason); return null; }
+  const canonicalKey = answerKey(verdict.canonical_name);
+  const existing = answers.find(a => answerKey(a.answer) === canonicalKey || (a.aliases || []).some(x => answerKey(x) === canonicalKey));
+  await saveVerified(env, { qKey, questionText: prompt.text, raw, canonicalName: verdict.canonical_name, rarity: verdict.rarity_score, reason: verdict.reason, existing });
+  return existing ? { ...existing, correction: false, verified: true } : { answer: verdict.canonical_name, aliases: [raw], tier: tierForRarity(verdict.rarity_score), source: 'ai_verified', correction: false, verified: true };
+}
+
 // Private page for the game's owner: answer-bank status and the most common unlisted answers.
-async function admin(env, url) {
-  const key = url.searchParams.get('key') || '', expected = env.ADMIN_KEY || '';
+async function admin(env, url, request) {
+  const form = request?.method === 'POST' ? await request.formData() : null;
+  const key = (form ? form.get('key') : url.searchParams.get('key')) || '', expected = env.ADMIN_KEY || '';
   const page = body => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lion's Den admin</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px;background:#f6f8fc;color:#0b2150}h1{font-size:24px}h2{font-size:17px;margin:28px 0 6px}table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:5px 10px;border-bottom:1px solid #dde4f0;text-align:left}th{background:#0b2150;color:#fff;font-weight:600}td.n{text-align:right;width:70px}.muted{color:#5b6b88}.warn{background:#fff4d6;padding:10px 14px;border-radius:8px}a{color:#1e4fa0}</style></head><body>${body}</body></html>`, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const same = (a, b) => a.length === b.length && [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
   if (!expected || !same(key, expected)) return new Response('Not found', { status: 404 });
+  if (form) {
+    // Review actions on stored answers: approve a pending one, or remove one.
+    const q = String(form.get('q') || ''), a = String(form.get('a') || ''), action = form.get('action'), now = Date.now();
+    if (action === 'approve') await env.DB.prepare("UPDATE bank_answers SET source='bulk_import',updated_at=? WHERE question_key=? AND canonical_key=? AND source='pending_review'").bind(now, q, a).run();
+    if (action === 'remove') await env.DB.batch([
+      env.DB.prepare("DELETE FROM bank_aliases WHERE question_key=? AND canonical_key=? AND source<>'seeded'").bind(q, a),
+      env.DB.prepare("DELETE FROM bank_answers WHERE question_key=? AND canonical_key=? AND source<>'seeded'").bind(q, a),
+      env.DB.prepare("INSERT INTO rejected_answers(question_key,input_key,raw,reason,times,created_at,updated_at) VALUES(?,?,?,'Removed by admin',0,?,?) ON CONFLICT(question_key,input_key) DO UPDATE SET reason='Removed by admin',updated_at=excluded.updated_at").bind(q, a, a, now, now),
+    ]);
+    forget(q);
+    return new Response(null, { status: 303, headers: { Location: `/admin?key=${encodeURIComponent(key)}#store` } });
+  }
   const days = Math.min(60, Math.max(1, parseInt(url.searchParams.get('days'), 10) || 14)), since = Date.now() - days * 86400000;
   const rows = (await env.DB.prepare("SELECT prompt, LOWER(TRIM(raw)) AS answer, COUNT(*) AS tries, COUNT(DISTINCT player) AS players, MAX(date) AS last FROM misses WHERE created_at>? GROUP BY prompt, LOWER(TRIM(raw)) ORDER BY prompt, tries DESC").bind(since).all()).results;
   // The answer finder in the Sheet reads this to suggest what players typed.
   if (url.pathname.endsWith('.json')) return Response.json({ days, misses: rows.map(r => ({ prompt: r.prompt, answer: r.answer, tries: r.tries, players: r.players })) });
   const byPrompt = new Map(); for (const r of rows) { if (!byPrompt.has(r.prompt)) byPrompt.set(r.prompt, []); if (byPrompt.get(r.prompt).length < 40) byPrompt.get(r.prompt).push(r); }
   const status = bankStatus(), sheet = env.ANSWER_SHEET_ID ? `https://docs.google.com/spreadsheets/d/${esc(env.ANSWER_SHEET_ID)}/edit` : null;
+  const counts = (await env.DB.prepare('SELECT source, COUNT(*) AS n, SUM(hit_count) AS hits FROM bank_answers GROUP BY source').bind().all()).results;
+  const count = s => counts.find(c => c.source === s) || { n: 0, hits: 0 };
+  const recent = (await env.DB.prepare("SELECT b.question_key,b.canonical_key,b.canonical_name,b.question_text,b.tier,b.rarity_score,b.hit_count,b.source,b.reason,(SELECT GROUP_CONCAT(alias,', ') FROM bank_aliases x WHERE x.question_key=b.question_key AND x.canonical_key=b.canonical_key) AS aliases FROM bank_answers b WHERE b.source IN ('ai_verified','pending_review') ORDER BY b.source='pending_review' DESC, b.created_at DESC LIMIT 150").bind().all()).results;
+  const rejectedCount = (await env.DB.prepare('SELECT COUNT(*) AS n, SUM(times) AS t FROM rejected_answers').bind().first()) || { n: 0, t: 0 };
+  const button = (r, action, label) => `<form method="post" style="display:inline"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="q" value="${esc(r.question_key)}"><input type="hidden" name="a" value="${esc(r.canonical_key)}"><button name="action" value="${action}">${label}</button></form>`;
+  const store = `<h2 id="store">Answer store</h2>
+<p>${count('seeded').n.toLocaleString('en-US')} hand-made answers have been guessed (${(count('seeded').hits || 0).toLocaleString('en-US')} times). Added automatically: <b>${count('bulk_import').n.toLocaleString('en-US')}</b> by the seeder, <b>${count('ai_verified').n.toLocaleString('en-US')}</b> verified live, <b>${count('pending_review').n.toLocaleString('en-US')}</b> waiting for review. ${(rejectedCount.n || 0).toLocaleString('en-US')} wrong guesses are cached (asked ${(rejectedCount.t || 0).toLocaleString('en-US')} times).</p>
+${recent.length ? `<table><tr><th>Answer</th><th>Question</th><th class="n">Rarity</th><th class="n">Hits</th><th>Why</th><th></th></tr>${recent.map(r => `<tr><td><b>${esc(r.canonical_name)}</b>${r.aliases ? `<br><span class="muted">${esc(r.aliases)}</span>` : ''}${r.source === 'pending_review' ? '<br><i>waiting for review</i>' : ''}</td><td>${esc(r.question_text)}</td><td class="n">${r.rarity_score ?? ''}</td><td class="n">${r.hit_count}</td><td class="muted">${esc(r.reason || '')}</td><td>${r.source === 'pending_review' ? button(r, 'approve', 'Approve') + ' ' : ''}${button(r, 'remove', 'Remove')}</td></tr>`).join('')}</table>` : '<p class="muted">No answers added automatically yet.</p>'}`;
   return page(`<h1>Lion's Den admin</h1>
 <p>Answer bank: <b>${status.source === 'sheet' ? 'your Google Sheet' : 'built-in questions'}</b>, ${status.days} days, ${status.answers.toLocaleString('en-US')} answers${status.checkedAt ? `, checked ${Math.round((Date.now() - status.checkedAt) / 60000)} min ago` : ''}.${sheet ? ` <a href="${sheet}">Open the sheet</a>.` : ''}</p>
 ${status.problems.length ? `<div class="warn"><b>Sheet problems</b><br>${status.problems.map(esc).join('<br>')}</div>` : ''}
+${store}
+<h2>Answers nobody could confirm</h2>
 <p class="muted">Below: answers players typed in the last ${days} days that weren't on the list, most common first. Add the good ones to the sheet. <a href="?key=${esc(key)}&days=${days === 14 ? 60 : 14}">Show ${days === 14 ? '60' : '14'} days</a>.</p>
 ${byPrompt.size ? [...byPrompt].map(([prompt, list]) => `<h2>${esc(prompt)}</h2><table><tr><th>Typed</th><th class="n">Times</th><th class="n">Players</th><th class="n">Last</th></tr>${list.map(r => `<tr><td>${esc(r.answer)}</td><td class="n">${r.tries}</td><td class="n">${r.players}</td><td class="n">${esc(r.last.slice(5))}</td></tr>`).join('')}</table>`).join('') : '<p>No unlisted answers yet.</p>'}`);
 }
@@ -225,10 +285,10 @@ export default {
     const url = new URL(request.url), origin = env.SITE_URL || url.origin;
     try {
       if (url.pathname.startsWith('/api/')) return headers(await api(request,env,url,ctx));
+      if (url.pathname === '/admin' || url.pathname === '/admin/misses.json') return headers(await admin(env, url, request), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       if (!['GET','HEAD'].includes(request.method)) return headers(fail('Method not allowed.',405));
       if (url.pathname === '/') return headers(new Response(request.method==='HEAD'?null:homePage(env),html()));
       if (['/privacy','/about'].includes(url.pathname)) return headers(new Response(request.method==='HEAD'?null:infoPage(url.pathname,env),html()));
-      if (url.pathname === '/admin' || url.pathname === '/admin/misses.json') return headers(await admin(env, url), { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       if (url.pathname === '/robots.txt') return headers(new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`,{headers:{'Content-Type':'text/plain; charset=utf-8'}}));
       if (url.pathname === '/sitemap.xml') return headers(new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/privacy'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}}));
       const asset = env.ASSETS ? await env.ASSETS.fetch(request) : await embedded(url.pathname);
