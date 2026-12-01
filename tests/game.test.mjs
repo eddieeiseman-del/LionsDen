@@ -146,8 +146,9 @@ test('answer sheet: parses the sheet, keeps built-in days it leaves incomplete, 
 test('unlisted answers are logged and shown only on the keyed admin page',async()=>{
   const s=service();s.env.ADMIN_KEY='test-key-123';const{body:game}=await s.call('/api/start',{});
   await s.call('/api/answer',{runId:game.runId,round:0,answer:'Definitely Not An Answer'});
-  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin'),s.env,{})).status,404);
-  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin?key=wrong-key-12'),s.env,{})).status,404);
+  const login=await (await worker.fetch(new Request('http://localhost:3051/admin'),s.env,{})).text();assert.match(login,/type="password"/);assert.doesNotMatch(login,/definitely not an answer/);
+  const wrong=await (await worker.fetch(new Request('http://localhost:3051/admin?key=wrong-key-12'),s.env,{})).text();assert.match(wrong,/didn't match/);assert.doesNotMatch(wrong,/definitely not an answer/);
+  assert.equal((await worker.fetch(new Request('http://localhost:3051/admin'),{...s.env,ADMIN_KEY:''},{})).status,404,'no admin page until a key is set');
   const page=await (await worker.fetch(new Request('http://localhost:3051/admin?key=test-key-123'),s.env,{})).text();
   assert.match(page,/definitely not an answer/);assert.match(page,new RegExp(puzzleFor(game.date).prompts[0].text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,'&#39;').replace(/"/g,'&quot;')));
   const health=await (await worker.fetch(new Request('http://localhost:3051/api/health'),s.env,{})).json();assert.equal(health.bank.source,'built-in');
@@ -218,4 +219,8 @@ test('admin can approve pending answers and remove stored ones',async()=>{
   await post('remove','pendingonex');clearCache();
   assert.equal(await s.env.DB.prepare("SELECT 1 FROM bank_answers WHERE canonical_key='pendingonex'").first(),null);
   assert.equal((await s.env.DB.prepare("SELECT reason FROM rejected_answers WHERE input_key='pendingonex'").first()).reason,'Removed by admin');
+});
+test('the Claude key is found under either capitalization',async()=>{
+  const { validatorEnabled } = await import('../src/validator.mjs');
+  assert.equal(validatorEnabled({anthropic_api_key:'x'}),true);assert.equal(validatorEnabled({ANTHROPIC_API_KEY:'x'}),true);assert.equal(validatorEnabled({}),false);
 });

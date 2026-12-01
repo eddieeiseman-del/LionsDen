@@ -244,7 +244,12 @@ async function admin(env, url, request) {
   const page = body => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lion's Den admin</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px 16px;background:#f6f8fc;color:#0b2150}h1{font-size:24px}h2{font-size:17px;margin:28px 0 6px}table{border-collapse:collapse;width:100%;background:#fff}td,th{padding:5px 10px;border-bottom:1px solid #dde4f0;text-align:left}th{background:#0b2150;color:#fff;font-weight:600}td.n{text-align:right;width:70px}.muted{color:#5b6b88}.warn{background:#fff4d6;padding:10px 14px;border-radius:8px}a{color:#1e4fa0}</style></head><body>${body}</body></html>`, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const same = (a, b) => a.length === b.length && [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
-  if (!expected || !same(key, expected)) return new Response('Not found', { status: 404 });
+  if (!expected || !same(key, expected)) {
+    // The JSON feed and form posts need the key; the page itself shows a password box,
+    // so passwords with symbols work without hand-encoding the address.
+    if (form || url.pathname.endsWith('.json') || !expected) return new Response('Not found', { status: 404 });
+    return page(`<h1>Lion's Den admin</h1>${key ? '<p class="warn">That password didn\'t match. Check for extra spaces or a different capital letter.</p>' : ''}<form method="get" action="/admin"><p><label>Admin password (the ADMIN_KEY secret in Cloudflare)<br><input type="password" name="key" autocomplete="current-password" style="width:100%;max-width:420px;padding:8px;font:inherit" autofocus></label></p><p><button style="padding:8px 18px;font:inherit">Open</button></p></form>`);
+  }
   if (form) {
     // Review actions on stored answers: approve a pending one, or remove one.
     const q = String(form.get('q') || ''), a = String(form.get('a') || ''), action = form.get('action'), now = Date.now();

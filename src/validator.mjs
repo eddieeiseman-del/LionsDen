@@ -28,11 +28,14 @@ Fields:
 let shared = null;
 function clientFor(env) {
   if (env.ANTHROPIC_CLIENT) return env.ANTHROPIC_CLIENT; // tests inject a stand-in
-  if (!env.ANTHROPIC_API_KEY) return null;
-  shared ||= new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: 9000 });
+  const apiKey = anthropicKey(env);
+  if (!apiKey) return null;
+  shared ||= new Anthropic({ apiKey, maxRetries: 0, timeout: 9000 });
   return shared;
 }
-export const validatorEnabled = env => !!(env.ANTHROPIC_CLIENT || env.ANTHROPIC_API_KEY);
+// The secret's name is case-sensitive in Cloudflare; accept the lowercase spelling too.
+const anthropicKey = env => env.ANTHROPIC_API_KEY || env.anthropic_api_key || '';
+export const validatorEnabled = env => !!(env.ANTHROPIC_CLIENT || anthropicKey(env));
 
 /**
  * Returns { is_valid, canonical_name, rarity_score, reason } or null when the check couldn't
