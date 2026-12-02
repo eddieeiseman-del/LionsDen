@@ -1,0 +1,62 @@
+// Knowledge-base recipes: where to find answers for a question, keyed by the question's text.
+// Questions without a recipe are left to the hand-made bank, the seeder and live checks.
+//
+// Source types
+//   wikidata: a SPARQL WHERE clause that binds ?x. Every result needs an English Wikipedia
+//             article (its title becomes the answer). Familiarity = number of Wikipedia
+//             language editions covering it. Alternate names come from Wikidata aliases.
+//   rhymes:   words from the CMU Pronouncing Dictionary that rhyme with `word`.
+//   prefix:   common English words starting with `prefix`.
+//   Word sources rank familiarity by frequency in a large English corpus (OpenSubtitles).
+// Options
+//   person: true   also accept a person's last name when no other answer shares it
+//   max: N         keep at most the N most familiar results
+
+const PSU = 'wd:Q739627'; // Pennsylvania State University
+const PA = 'wd:Q1400'; // Pennsylvania
+// Counties around State College (Centre and its neighbours), found by name.
+const NEARBY = `VALUES ?countyName { "Centre County"@en "Blair County"@en "Huntingdon County"@en "Mifflin County"@en "Clinton County"@en "Clearfield County"@en "Union County"@en } ?county rdfs:label ?countyName; wdt:P131 ${PA}. ?x wdt:P131+ ?county.`;
+const kindOf = name => `?x wdt:P31/wdt:P279* ?kind. ?kind rdfs:label "${name}"@en.`;
+const atPSU = `?x wdt:P69 ${PSU}.`;
+const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
+
+export const RECIPES = {
+  'Name a famous lion (real or fictional)': [
+    { type: 'wikidata', where: '?x wdt:P10241 wd:Q140.' },
+    { type: 'wikidata', where: '?x wdt:P31 ?c. ?c rdfs:label "fictional lion"@en.' },
+  ],
+  'Name a Penn State football player who went on to play in the NFL': [
+    { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P54 ?team. ?team wdt:P118 wd:Q1215884.` },
+  ],
+  'Name a word that rhymes with "State"': [{ type: 'rhymes', word: 'state' }],
+  'Name a town near State College': [
+    { type: 'wikidata', where: `${NEARBY} ?x wdt:P31/wdt:P279* wd:Q486972.` },
+  ],
+  'Name another college or university in Pennsylvania': [
+    { type: 'wikidata', where: `?x wdt:P31/wdt:P279* wd:Q38723; wdt:P131+ ${PA}. FILTER(?x != ${PSU})` },
+  ],
+  "Name a species of wild cat": [
+    { type: 'wikidata', where: '?x wdt:P171+ wd:Q25265; wdt:P105 wd:Q7432.' },
+  ],
+  'Name a Penn State quarterback (any era)': [{ type: 'wikidata', person: true, where: position('quarterback') }],
+  'Name a Penn State running back': [{ type: 'wikidata', person: true, where: position('back') + ' FILTER(!CONTAINS(LCASE(?posLabel), "line") && !CONTAINS(LCASE(?posLabel), "quarter") && !CONTAINS(LCASE(?posLabel), "corner") && !CONTAINS(LCASE(?posLabel), "defensive"))' }],
+  "Name a Penn State linebacker (it's Linebacker U, after all)": [{ type: 'wikidata', person: true, where: position('linebacker') }],
+  'Name a word or name that starts with "Penn"': [{ type: 'prefix', prefix: 'penn' }],
+  'Name a mountain, park, stream or natural spot near State College': [
+    { type: 'wikidata', where: `${NEARBY} VALUES ?cls { wd:Q8502 wd:Q4022 wd:Q47521 wd:Q22698 wd:Q35509 wd:Q23397 wd:Q4421 wd:Q15324 wd:Q46831 wd:Q34038 } ?x wdt:P31/wdt:P279* ?cls.` },
+  ],
+  'Name a famous Penn State alum': [{ type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P31 wd:Q5.` }],
+  'Name a word or phrase that starts with "Lion"': [{ type: 'prefix', prefix: 'lion' }],
+  'Name an Olympian who was also on a Penn State sports team': [
+    { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P1344 ?e. ?e wdt:P361* ?g. ?g wdt:P31 ?gk. ?gk wdt:P279* ?og. ?og rdfs:label "Olympic Games"@en.` },
+  ],
+  'Name a historic site, famous statue, or landmark in Pennsylvania': [
+    { type: 'wikidata', max: 1500, where: `?d rdfs:label "National Historic Landmark"@en. ?x wdt:P1435 ?d; wdt:P131+ ${PA}.` },
+  ],
+  'Name a Big Ten football stadium (past or present)': [
+    { type: 'wikidata', where: '?x wdt:P466 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en. ?team wdt:P641 ?sport. ?sport rdfs:label "American football"@en.' },
+  ],
+  'Name a B1G coach (past or present)': [
+    { type: 'wikidata', person: true, max: 2500, where: '?x wdt:P6087 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en.' },
+  ],
+};

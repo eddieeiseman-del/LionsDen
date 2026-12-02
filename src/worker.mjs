@@ -2,7 +2,7 @@ import { SITE } from './config.mjs';
 import { homePage, infoPage } from './html.mjs';
 import { loadBank, currentBank, bankVersion, bankStatus } from './bank.mjs';
 import { TIERS, normalize, looseKey, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
-import { questionKey, answerKey, storedAnswers, mergeAnswers, exactLookup, recordHit, saveVerified, cachedRejection, cacheRejection, tierForRarity, forget } from './answer-store.mjs';
+import { questionKey, answerKey, storedAnswers, mergeAnswers, exactLookup, recordHit, saveVerified, cachedRejection, cacheRejection, tierForRarity, forget, storeMatch, knowledgeSample } from './answer-store.mjs';
 import { validateAnswer, validatorEnabled } from './validator.mjs';
 
 const cache = new Map();
@@ -105,8 +105,13 @@ async function api(request, env, url, ctx) {
     const said = (await env.DB.prepare("SELECT a.round,a.answer,COUNT(*) AS n FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' GROUP BY a.round,a.answer").bind(run.date).all()).results;
     const totals = Array(7).fill(0); said.forEach(x => totals[x.round] += x.n);
     const pct = (round, answer) => { const n = said.find(x => x.round === round && x.answer === answer)?.n || 0; return totals[round] ? Math.round(n / totals[round] * 100) : null; };
-    const lists = await Promise.all(puzzle.prompts.map(async p => mergeAnswers(p.answers, await storedAnswers(env, questionKey(p.text)))));
-    return json({ prompts: puzzle.prompts.map((p, round) => ({ ...p, players: totals[round], answers: lists[round].map(a => ({ ...a, score: TIERS[a.tier].score, percent: pct(round, a.answer) })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 2 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
+    // The answer sheet: hand-made and stored answers, plus the most familiar knowledge-base ones.
+    const lists = await Promise.all(puzzle.prompts.map(async p => {
+      const qKey = questionKey(p.text), list = mergeAnswers(p.answers, await storedAnswers(env, qKey)), kb = await knowledgeSample(env, qKey);
+      const seen = new Set(list.map(a => answerKey(a.answer))), extra = kb.answers.filter(a => !seen.has(answerKey(a.answer)));
+      return { list: [...list, ...extra], more: Math.max(0, kb.total - extra.length - (kb.answers.length - extra.length)) };
+    }));
+    return json({ prompts: puzzle.prompts.map((p, round) => ({ ...p, players: totals[round], more: lists[round].more, answers: lists[round].list.map(a => ({ ...a, score: TIERS[a.tier].score, percent: pct(round, a.answer) })).sort((a,b) => b.score - a.score || a.answer.localeCompare(b.answer)) })), population: others.length, betterThan: others.length >= 2 ? Math.round(others.filter(p => p.score < own.score).length / others.length * 100) : null, dist });
   }
   if (request.method === 'GET' && path === '/api/me') return json(player ? await me(env, player) : { player: false });
   if (request.method === 'GET' && path === '/api/leaderboard') return json(await leaderboard(env, date, player));
@@ -158,6 +163,8 @@ async function api(request, env, url, ctx) {
     const timely = !late || (data.timeout === true && Date.now() <= run.round_start + ROUND_MS + 1500);
     const qKey = questionKey(prompt.text), answers = mergeAnswers(prompt.answers, await storedAnswers(env, qKey));
     let match = raw && timely ? matchAnswer(raw, answers) : null;
+    // Then the full answer store (knowledge base included), then, last, a live model check.
+    if (!match && raw && timely) match = await storeMatch(env, qKey, raw);
     if (!match && raw && timely) match = await resolveUnlisted(env, run, prompt, qKey, answers, raw);
     // Answers nobody could confirm are kept so the bank can grow from what players really type.
     if (!match && raw && timely) await env.DB.prepare('INSERT INTO misses(date,prompt,raw,player,created_at) VALUES(?,?,?,?,?)').bind(run.date, prompt.text, raw.slice(0, 120), player || null, Date.now()).run().catch(e => console.error('miss log failed:', e.message));
@@ -222,7 +229,7 @@ async function resolveUnlisted(env, run, prompt, qKey, answers, raw) {
     const hit = list.find(a => answerKey(a.answer) === known.canonical_key);
     if (hit) return { ...hit, correction: false };
   }
-  if (known || await cachedRejection(env, qKey, key) || !validatorEnabled(env)) return null;
+  if (known || env.LIVE_CHECKS === 'off' || await cachedRejection(env, qKey, key) || !validatorEnabled(env)) return null;
   // Cost limits: per run and per day.
   if ((run.validations || 0) >= limitOf(env.VALIDATIONS_PER_RUN, 10)) return null;
   const day = await env.DB.prepare('INSERT INTO validation_usage(day,calls) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1 RETURNING calls').bind(run.date).first();

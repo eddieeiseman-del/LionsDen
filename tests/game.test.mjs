@@ -15,6 +15,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0003_players.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0004_misses.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0005_answer_store.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0006_knowledge_base.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -223,4 +224,22 @@ test('admin can approve pending answers and remove stored ones',async()=>{
 test('the Claude key is found under either capitalization',async()=>{
   const { validatorEnabled } = await import('../src/validator.mjs');
   assert.equal(validatorEnabled({anthropic_api_key:'x'}),true);assert.equal(validatorEnabled({ANTHROPIC_API_KEY:'x'}),true);assert.equal(validatorEnabled({}),false);
+});
+test('knowledge-base answers: matched from the database, typos confirmed, sampled on the answer sheet',async()=>{
+  const { clearCache, questionKey } = await import('../src/answer-store.mjs');clearCache();
+  const s=service();const{body:game}=await s.call('/api/start',{});const p=puzzleFor(game.date).prompts[0],qk=questionKey(p.text);
+  const add=(key,name,pop,tier='deepcut')=>s.env.DB.prepare("INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,source,origin,popularity,created_at,updated_at) VALUES(?,?,?,?,?,'bulk_import','kb:wikidata',?,1,1)").bind(qk,key,name,p.text,tier,pop).run();
+  for(let i=0;i<120;i++)await add('kbfiller'+i,'Kb Filler '+i,i);
+  await add('quorlandmarkvale','Quorland Markvale',500,'rare');
+  await s.env.DB.prepare("INSERT INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,created_at) VALUES(?,?,?,?,'bulk_import',1)").bind(qk,'markvale','quorlandmarkvale','Markvale').run();
+  const { storedAnswers } = await import('../src/answer-store.mjs');
+  assert.equal((await storedAnswers(s.env,qk,{fresh:true})).answers.length,0,'knowledge-base rows stay out of memory');
+  let r=await s.call('/api/answer',{runId:game.runId,round:0,answer:'Quorland Markvle'});
+  assert.equal(r.body.correction,'Quorland Markvale','a typo gets the confirm step');
+  r=await s.call('/api/answer',{runId:game.runId,round:0,answer:'markvale'});
+  assert.equal(r.body.result.answer,'Quorland Markvale');assert.equal(r.body.result.score,60);
+  for(let i=1;i<7;i++){await s.call('/api/next',{runId:game.runId});await s.call('/api/answer',{runId:game.runId,round:i,answer:'zz',timeout:true});}
+  const review=await s.call('/api/review?run='+game.runId);
+  const list=review.body.prompts[0].answers.map(a=>a.answer);
+  assert.ok(list.includes('Quorland Markvale'));assert.equal(review.body.prompts[0].more,21);
 });

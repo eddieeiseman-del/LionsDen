@@ -68,7 +68,7 @@ export const looseKey = value => {
 };
 // Words too common to identify an answer on their own.
 const COMMON = new Set(['state', 'penn', 'pennsylvania', 'university', 'college', 'school', 'building', 'center', 'centre', 'street', 'avenue', 'road', 'mount', 'mountain', 'creek', 'valley', 'field', 'stadium', 'park', 'hall', 'lion', 'lions', 'nittany', 'engineering', 'science', 'sciences', 'studies', 'management', 'national', 'american', 'little', 'great', 'north', 'south', 'east', 'west', 'white', 'black', 'chocolate', 'house', 'bowl', 'river', 'lake', 'campus']);
-const allowanceFor = n => n < 4 ? 0 : n < 6 ? 1 : n < 10 ? 2 : 3;
+export const allowanceFor = n => n < 4 ? 0 : n < 6 ? 1 : n < 10 ? 2 : 3;
 export function matchAnswer(input, answers) {
   const key = normalize(input);
   if (!key || key.length > 256) return null;

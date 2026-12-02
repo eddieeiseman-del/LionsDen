@@ -139,7 +139,7 @@ export function rowsFor(question, generated) {
 const sql = v => v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
 export function buildSql({ answers, aliases }, now = Date.now()) {
   const lines = [];
-  for (const a of answers) lines.push(`INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,rarity_score,source,hit_count,created_at,updated_at) VALUES(${[a.qKey, a.key, a.name, a.text, a.tier, a.rarity ?? null, a.source].map(sql).join(',')},0,${now},${now}) ON CONFLICT(question_key,canonical_key) DO NOTHING;`);
+  for (const a of answers) lines.push(`INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,rarity_score,source,origin,popularity,hit_count,created_at,updated_at) VALUES(${[a.qKey, a.key, a.name, a.text, a.tier, a.rarity ?? null, a.source, a.origin ?? null, a.popularity ?? null].map(sql).join(',')},0,${now},${now}) ON CONFLICT(question_key,canonical_key) DO NOTHING;`);
   for (const a of aliases) lines.push(`INSERT OR IGNORE INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,created_at) VALUES(${[a.qKey, a.aliasKey, a.key, a.alias, a.source || 'bulk_import'].map(sql).join(',')},${now});`);
   return lines.join('\n') + '\n';
 }
@@ -160,13 +160,14 @@ function wrangler(args) {
 }
 function dbArgs(apply) { return apply === 'remote' ? ['--remote', '--config', 'wrangler.production.jsonc'] : ['--local']; }
 /** Keys already in the store, so reruns don't ask the model to repeat itself. */
-function storedKeys(apply, questions) {
+export function storedKeys(apply, questions) {
   if (!apply) return;
   const out = JSON.parse(wrangler([...dbArgs(apply), '--json', '--command', 'SELECT question_key AS q, canonical_key AS k, canonical_name AS n FROM bank_answers UNION ALL SELECT question_key, alias_key, NULL FROM bank_aliases']));
   const rows = out.flatMap(r => r.results || []), byQ = new Map(questions.map(q => [q.qKey, q]));
   for (const r of rows) { const q = byQ.get(r.q); if (!q) continue; q.keys.add(r.k); if (r.n) q.known.push(r.n); }
 }
 
+export function applySql(apply, file) { wrangler([...dbArgs(apply), '--file', file]); }
 async function pool(items, size, work) {
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => { while (next < items.length) { const i = next++; await work(items[i], i); } }));
@@ -204,7 +205,7 @@ export async function main(argv, { client = null, log = console.log, bank: given
   const pending = plan.answers.filter(a => a.source === 'pending_review').length;
   log(`Planned ${plan.answers.length} answers (${pending} for review) and ${plan.aliases.length} aliases → ${base}.json`);
   if (!opts.apply) { log('Dry run: nothing written. Rerun with --apply remote (live game) or --apply local.'); return plan; }
-  if (plan.answers.length || plan.aliases.length) { wrangler([...dbArgs(opts.apply), '--file', `${base}.sql`]); log(`Written to the ${opts.apply} database.`); }
+  if (plan.answers.length || plan.aliases.length) { applySql(opts.apply, `${base}.sql`); log(`Written to the ${opts.apply} database.`); }
   return plan;
 }
 

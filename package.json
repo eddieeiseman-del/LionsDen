@@ -13,7 +13,8 @@
     "db:remote": "wrangler d1 migrations apply lions-den --remote --config wrangler.production.jsonc",
     "check": "node scripts/audit.mjs",
     "test:audio": "node scripts/audio-audit.mjs",
-    "seed:answers": "node scripts/seed-answers.mjs"
+    "seed:answers": "node scripts/seed-answers.mjs",
+    "kb:build": "NODE_USE_ENV_PROXY=1 node scripts/build-kb.mjs"
   },
   "devDependencies": {
     "playwright": "^1.58.0",

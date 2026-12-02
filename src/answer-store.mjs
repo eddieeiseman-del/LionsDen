@@ -2,7 +2,7 @@
 // rejections. The hand-edited bank (Google Sheet or src/puzzles.mjs) stays the authority for
 // "seeded" answers; everything here is layered on top of it per question. Schema:
 // migrations/0005_answer_store.sql.
-import { looseKey, normalize } from '../public/rules.mjs';
+import { looseKey, normalize, distance, allowanceFor } from '../public/rules.mjs';
 
 export const SOURCES = ['seeded', 'bulk_import', 'ai_verified', 'pending_review'];
 /** Sources whose answers score. pending_review waits for approval on /admin. */
@@ -27,9 +27,11 @@ export function clearCache() { cache.clear(); }
 export async function storedAnswers(env, qKey, { fresh = false } = {}) {
   const hit = cache.get(qKey);
   if (!fresh && hit && Date.now() - hit.at < TTL) return hit;
+  // Knowledge-base answers (origin 'kb:…') can run to thousands per question, so they stay in the
+  // database and are found with indexed lookups (storeMatch); only the smaller layers load here.
   const [answers, aliases] = await Promise.all([
-    env.DB.prepare('SELECT canonical_key,canonical_name,tier,source,quip,rarity_score,hit_count FROM bank_answers WHERE question_key=?').bind(qKey).all(),
-    env.DB.prepare('SELECT alias,alias_key,canonical_key FROM bank_aliases WHERE question_key=?').bind(qKey).all(),
+    env.DB.prepare("SELECT canonical_key,canonical_name,tier,source,quip,rarity_score,hit_count FROM bank_answers WHERE question_key=? AND (origin IS NULL OR origin NOT LIKE 'kb:%')").bind(qKey).all(),
+    env.DB.prepare("SELECT a.alias,a.alias_key,a.canonical_key FROM bank_aliases a LEFT JOIN bank_answers b ON b.question_key=a.question_key AND b.canonical_key=a.canonical_key WHERE a.question_key=? AND (b.origin IS NULL OR b.origin NOT LIKE 'kb:%')").bind(qKey).all(),
   ]);
   const entry = { at: Date.now(), answers: answers.results, aliases: aliases.results };
   cache.set(qKey, entry);
@@ -55,6 +57,35 @@ export function mergeAnswers(base, stored) {
     if (target && !target.aliases.includes(alias.alias)) target.aliases.push(alias.alias);
   }
   return list;
+}
+
+/**
+ * Match against the whole store with indexed lookups: exact name or alias first, then typo
+ * tolerance over keys sharing the first two letters and a similar length. Only answers that
+ * score (bulk_import, ai_verified) count. Returns a match like matchAnswer() does, or null.
+ */
+export async function storeMatch(env, qKey, raw) {
+  const key = answerKey(raw);
+  if (!key || key.length < 2) return null;
+  const pick = row => ({ answer: row.canonical_name, aliases: [], tier: row.tier, ...(row.quip ? { quip: row.quip } : {}), source: row.source });
+  const exact = await env.DB.prepare("SELECT b.canonical_name,b.tier,b.quip,b.source FROM bank_answers b WHERE b.question_key=?1 AND b.canonical_key=?2 AND b.source IN ('bulk_import','ai_verified') UNION ALL SELECT b.canonical_name,b.tier,b.quip,b.source FROM bank_aliases a JOIN bank_answers b ON b.question_key=a.question_key AND b.canonical_key=a.canonical_key WHERE a.question_key=?1 AND a.alias_key=?2 AND b.source IN ('bulk_import','ai_verified') LIMIT 1").bind(qKey, key).first();
+  if (exact) return { ...pick(exact), correction: false };
+  const allow = allowanceFor(key.length);
+  if (!allow) return null;
+  const lo = key.slice(0, 2), hi = lo + '\uffff', min = key.length - allow, max = key.length + allow;
+  const rows = (await env.DB.prepare("SELECT b.canonical_key AS k,b.canonical_name,b.tier,b.quip,b.source FROM bank_answers b WHERE b.question_key=?1 AND b.canonical_key>=?2 AND b.canonical_key<?3 AND length(b.canonical_key) BETWEEN ?4 AND ?5 AND b.source IN ('bulk_import','ai_verified') UNION ALL SELECT a.alias_key AS k,b.canonical_name,b.tier,b.quip,b.source FROM bank_aliases a JOIN bank_answers b ON b.question_key=a.question_key AND b.canonical_key=a.canonical_key WHERE a.question_key=?1 AND a.alias_key>=?2 AND a.alias_key<?3 AND length(a.alias_key) BETWEEN ?4 AND ?5 AND b.source IN ('bulk_import','ai_verified') LIMIT 600").bind(qKey, lo, hi, min, max).all()).results;
+  const scored = rows.map(r => ({ r, d: distance(key, r.k, allow) })).filter(x => x.d <= allow).sort((a, b) => a.d - b.d);
+  if (!scored.length || (scored[1] && scored[1].d === scored[0].d && scored[1].r.canonical_name !== scored[0].r.canonical_name)) return null;
+  return { ...pick(scored[0].r), correction: true };
+}
+
+/** The most familiar knowledge-base answers for the answer sheet, and how many there are. */
+export async function knowledgeSample(env, qKey, limit = 100) {
+  const [rows, total] = await Promise.all([
+    env.DB.prepare("SELECT canonical_name AS answer,tier,quip FROM bank_answers WHERE question_key=? AND origin LIKE 'kb:%' AND source='bulk_import' ORDER BY hit_count DESC, popularity DESC LIMIT ?").bind(qKey, limit).all(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM bank_answers WHERE question_key=? AND origin LIKE 'kb:%' AND source='bulk_import'").bind(qKey).first(),
+  ]);
+  return { answers: rows.results.map(r => ({ answer: r.answer, aliases: [], tier: r.tier, ...(r.quip ? { quip: r.quip } : {}), source: 'bulk_import' })), total: total?.n || 0 };
 }
 
 /** Fresh exact lookup of an input key (alias or canonical name) for one question. */
