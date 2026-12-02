@@ -254,6 +254,6 @@ test('linked questions share one answer pool',async()=>{
 });
 test('the thank-you announcement only exists when switched on',()=>{
   assert.doesNotMatch(homePage({}),/announce-dialog/);
-  const page=homePage({ANNOUNCEMENT:'on',SITE_URL:'https://example.test'});
-  assert.match(page,/id="announce-dialog"/);assert.match(page,/value="https:\/\/example.test"/);assert.match(page,/send it to your friends/);
+  const page=homePage({ANNOUNCEMENT:'on',SITE_URL:'https://example.test',SHARE_URL:'https://nittillion.com'});
+  assert.match(page,/id="announce-dialog"/);assert.match(page,/value="https:\/\/nittillion.com"/);assert.match(page,/A QUICK THANK YOU/);assert.match(page,/send it to your friends/);
 });
