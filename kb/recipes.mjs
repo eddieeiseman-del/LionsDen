@@ -12,11 +12,12 @@
 //   person: true   also accept a person's last name when no other answer shares it
 //   max: N         keep at most the N most familiar results
 //   exclude: [...]  names to drop (Wikidata mistakes found on review)
+//   keepIf: 'regex' keep only names matching (e.g. stadiums, not arenas)
 
 const PSU = 'wd:Q739627'; // Pennsylvania State University
 const PA = 'wd:Q1400'; // Pennsylvania
 // Counties around State College (Centre and its neighbours), found by name.
-const NEARBY = `VALUES ?countyName { "Centre County"@en "Blair County"@en "Huntingdon County"@en "Mifflin County"@en "Clinton County"@en "Clearfield County"@en "Union County"@en } ?county rdfs:label ?countyName; wdt:P131 ${PA}. ?x wdt:P131+ ?county.`;
+const NEARBY = `VALUES ?countyName { "Centre County"@en "Blair County"@en "Huntingdon County"@en "Mifflin County"@en "Clinton County"@en "Clearfield County"@en "Union County"@en } ?county rdfs:label ?countyName; wdt:P131 ${PA}. ?x wdt:P131+ ?county. ?x wdt:P625 ?loc. FILTER(geof:distance(?loc, "Point(-77.8586 40.7914)"^^geo:wktLiteral) < 72)`; // within ~45 miles of State College
 const kindOf = name => `?x wdt:P31/wdt:P279* ?kind. ?kind rdfs:label "${name}"@en.`;
 const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
@@ -37,7 +38,7 @@ export const RECIPES = {
     { type: 'wikidata', where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. VALUES ?type { wd:Q3918 wd:Q189004 wd:Q2385804 wd:Q1336920 wd:Q875538 wd:Q902104 wd:Q15936437 wd:Q38723 wd:Q23002054 wd:Q1371037 } ?x wdt:P31 ?type. FILTER(?x != ${PSU})` },
   ],
   "Name a species of wild cat": [
-    { type: 'wikidata', where: '?x wdt:P171+ wd:Q25265; wdt:P105 wd:Q7432.' },
+    { type: 'wikidata', where: '?x wdt:P171+ wd:Q25265; wdt:P105 wd:Q7432; wdt:P141 ?status.' }, // living species only (has a conservation status)
   ],
   'Name a Penn State quarterback (any era)': [{ type: 'wikidata', person: true, where: position('quarterback') }],
   'Name a Penn State running back': [{ type: 'wikidata', person: true, where: position('back') + ' FILTER(!CONTAINS(LCASE(?posLabel), "line") && !CONTAINS(LCASE(?posLabel), "quarter") && !CONTAINS(LCASE(?posLabel), "corner") && !CONTAINS(LCASE(?posLabel), "defensive"))' }],
@@ -55,7 +56,7 @@ export const RECIPES = {
     { type: 'wikidata', max: 1500, where: `?d rdfs:label "National Historic Landmark"@en. ?x wdt:P1435 ?d; wdt:P131+ ${PA}.` },
   ],
   'Name a Big Ten football stadium (past or present)': [
-    { type: 'wikidata', where: '?x wdt:P466 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en. ?team wdt:P641 ?sport. ?sport rdfs:label "American football"@en.' },
+    { type: 'wikidata', where: '?x wdt:P466 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en. ?team wdt:P641 ?sport. ?sport rdfs:label "American football"@en.', keepIf: 'Stadium|Field|Bowl|Coliseum|Metrodome' },
   ],
   'Name a B1G coach (past or present)': [
     { type: 'wikidata', person: true, max: 2500, where: '?x wdt:P6087 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en.' },

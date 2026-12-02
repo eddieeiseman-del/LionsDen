@@ -175,7 +175,8 @@ export async function main(argv, { log = console.log, bank: given = null, fetchS
     for (const source of RECIPES[q.text]) {
       try {
         const skip = new Set((source.exclude || []).map(answerKey));
-        const found = (await fetchSource(source)).filter(f => !skip.has(answerKey(cleanName(f.title) || f.title)));
+        const keep = source.keepIf ? new RegExp(source.keepIf) : null;
+        const found = (await fetchSource(source)).filter(f => !skip.has(answerKey(cleanName(f.title) || f.title)) && (!keep || keep.test(cleanName(f.title) || '')));
         const rows = rowsFrom(q, found, { person: !!source.person, commonWords: common });
         plan.answers.push(...rows.answers); plan.aliases.push(...rows.aliases);
         log(`${q.text} · ${source.type}: ${found.length} found, ${rows.answers.length} new answers, ${rows.aliases.length} aliases`);
