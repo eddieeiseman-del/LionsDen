@@ -31,9 +31,9 @@ export function tierForRarity(score) {
 
 // Per-isolate cache of stored answers. Other isolates see new answers within TTL; the exact
 // lookup in resolveUnlisted() covers that window, so no answer is checked twice.
-const TTL = 60 * 1000, cache = new Map();
+const TTL = 5 * 60 * 1000, cache = new Map();
 export function forget(qKey) { cache.delete(qKey); }
-export function clearCache() { cache.clear(); }
+export function clearCache() { cache.clear(); samples.clear(); }
 
 export async function storedAnswers(env, qKey, { fresh = false } = {}) {
   const hit = cache.get(qKey);
@@ -41,8 +41,9 @@ export async function storedAnswers(env, qKey, { fresh = false } = {}) {
   // Knowledge-base answers (origin 'kb:…') can run to thousands per question, so they stay in the
   // database and are found with indexed lookups (storeMatch); only the smaller layers load here.
   const [answers, aliases] = await Promise.all([
-    env.DB.prepare("SELECT canonical_key,canonical_name,tier,source,quip,rarity_score,hit_count FROM bank_answers WHERE question_key=? AND (origin IS NULL OR origin NOT LIKE 'kb:%')").bind(qKey).all(),
-    env.DB.prepare("SELECT a.alias,a.alias_key,a.canonical_key FROM bank_aliases a LEFT JOIN bank_answers b ON b.question_key=a.question_key AND b.canonical_key=a.canonical_key WHERE a.question_key=? AND (b.origin IS NULL OR b.origin NOT LIKE 'kb:%')").bind(qKey).all(),
+    // origin IS NULL uses the (question_key, origin) index, so knowledge-base rows are never read here.
+    env.DB.prepare('SELECT canonical_key,canonical_name,tier,source,quip,rarity_score,hit_count FROM bank_answers WHERE question_key=? AND origin IS NULL').bind(qKey).all(),
+    env.DB.prepare('SELECT alias,alias_key,canonical_key FROM bank_aliases WHERE question_key=? AND origin IS NULL').bind(qKey).all(),
   ]);
   const entry = { at: Date.now(), answers: answers.results, aliases: aliases.results };
   cache.set(qKey, entry);
@@ -91,12 +92,18 @@ export async function storeMatch(env, qKey, raw) {
 }
 
 /** The most familiar knowledge-base answers for the answer sheet, and how many there are. */
+const samples = new Map();
 export async function knowledgeSample(env, qKey, limit = 100) {
+  const hit = samples.get(qKey);
+  if (hit && Date.now() - hit.at < 30 * 60 * 1000) return hit.value;
+  // Walks the (question_key, popularity) index from the top, so it reads about `limit` rows.
   const [rows, total] = await Promise.all([
-    env.DB.prepare("SELECT canonical_name AS answer,tier,quip FROM bank_answers WHERE question_key=? AND origin LIKE 'kb:%' AND source='bulk_import' ORDER BY hit_count DESC, popularity DESC LIMIT ?").bind(qKey, limit).all(),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM bank_answers WHERE question_key=? AND origin LIKE 'kb:%' AND source='bulk_import'").bind(qKey).first(),
+    env.DB.prepare("SELECT canonical_name AS answer,tier,quip FROM bank_answers WHERE question_key=? AND popularity IS NOT NULL AND origin LIKE 'kb:%' AND source='bulk_import' ORDER BY popularity DESC LIMIT ?").bind(qKey, limit).all(),
+    env.DB.prepare('SELECT total FROM kb_counts WHERE question_key=?').bind(qKey).first(),
   ]);
-  return { answers: rows.results.map(r => ({ answer: r.answer, aliases: [], tier: r.tier, ...(r.quip ? { quip: r.quip } : {}), source: 'bulk_import' })), total: total?.n || 0 };
+  const value = { answers: rows.results.map(r => ({ answer: r.answer, aliases: [], tier: r.tier, ...(r.quip ? { quip: r.quip } : {}), source: 'bulk_import' })), total: total?.total || 0 };
+  samples.set(qKey, { at: Date.now(), value });
+  return value;
 }
 
 /** Fresh exact lookup of an input key (alias or canonical name) for one question. */

@@ -68,21 +68,38 @@ async function profile(env, player) {
 }
 async function me(env, player) {
   const row = await profile(env, player);
-  const history = (await env.DB.prepare("SELECT r.id AS runId,r.date,r.mode,COALESCE(SUM(a.score),0) AS score FROM runs r LEFT JOIN answers a ON a.run_id=r.id WHERE r.player=? AND r.completed=1 GROUP BY r.id ORDER BY r.date DESC,r.created_at DESC LIMIT 400").bind(player).all()).results;
+  const history = (await env.DB.prepare("SELECT id AS runId,date,mode,score FROM runs WHERE player=? AND completed=1 ORDER BY date DESC,created_at DESC LIMIT 400").bind(player).all()).results;
   return { player: true, nickname: row.nickname || null, code: row.code, history: history.map(h => ({ ...h, dayNumber: dayNumberFor(h.date) })) };
 }
 const cookie = (id, url) => `ld_player=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${url.protocol === 'https:' ? '; Secure' : ''}`;
 const board = (rows, player) => rows.map((r, i) => ({ rank: i + 1, name: r.nickname, score: r.score, stop: stopFor(r.score * 10).name, ...(r.date ? { date: r.date } : {}), you: r.player === player }));
+// Small per-server cache for pages many players load at once (leaderboards, day totals).
+// D1's free plan allows 5 million rows read a day, so busy reads are cached for a few seconds.
+const memo = new Map();
+async function remember(env, key, ms, load) {
+  if (env.LOCAL_DEVELOPMENT === 'true') return load(); // always fresh while developing and testing
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < ms) return hit.value;
+  const value = await load();
+  memo.set(key, { at: Date.now(), value });
+  if (memo.size > 200) memo.delete(memo.keys().next().value);
+  return value;
+}
 async function leaderboard(env, date, player) {
-  const finishers = (await env.DB.prepare("SELECT COUNT(*) AS n FROM runs WHERE date=? AND mode='daily' AND completed=1").bind(date).first()).n;
-  const today = (await env.DB.prepare("SELECT p.nickname,r.player,SUM(a.score) AS score,MAX(a.created_at) AS finished FROM runs r JOIN answers a ON a.run_id=r.id JOIN players p ON p.id=r.player WHERE r.date=? AND r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL GROUP BY r.id ORDER BY score DESC,finished ASC LIMIT 25").bind(date).all()).results;
-  const best = (await env.DB.prepare("SELECT p.nickname,r.player,r.date,SUM(a.score) AS score FROM runs r JOIN answers a ON a.run_id=r.id JOIN players p ON p.id=r.player WHERE r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL GROUP BY r.id ORDER BY score DESC,r.date ASC LIMIT 300").bind().all()).results;
-  const seen = new Set(), allTime = best.filter(r => !seen.has(r.player) && seen.add(r.player)).slice(0, 25);
-  return { date, finishers, today: board(today, player), allTime: board(allTime, player) };
+  // Scores live on runs (kept up to date as answers are scored), read through indexes.
+  const data = await remember(env, `board|${date}`, 20000, async () => {
+    const finishers = (await env.DB.prepare("SELECT COUNT(*) AS n FROM runs WHERE date=? AND mode='daily' AND completed=1").bind(date).first()).n;
+    const today = (await env.DB.prepare("SELECT p.nickname,r.player,r.score FROM runs r JOIN players p ON p.id=r.player WHERE r.date=? AND r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL ORDER BY r.score DESC,r.finished_at ASC LIMIT 25").bind(date).all()).results;
+    const best = (await env.DB.prepare("SELECT p.nickname,r.player,r.date,r.score FROM runs r JOIN players p ON p.id=r.player WHERE r.mode='daily' AND r.completed=1 AND p.nickname IS NOT NULL ORDER BY r.score DESC,r.date ASC LIMIT 300").bind().all()).results;
+    const seen = new Set(), allTime = best.filter(r => !seen.has(r.player) && seen.add(r.player)).slice(0, 25);
+    return { finishers, today, allTime };
+  });
+  return { date, finishers: data.finishers, today: board(data.today, player), allTime: board(data.allTime, player) };
 }
 async function answerShare(env, date, round, answer) {
-  const row = await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN a.answer=? THEN 1 ELSE 0 END) AS same FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' AND a.round=?").bind(answer, date, round).first();
-  return row?.total ? { percent: Math.round((row.same || 0) / row.total * 100), same: row.same || 0, total: row.total } : null;
+  const rows = (await env.DB.prepare("SELECT answer,n FROM answer_counts WHERE date=? AND round=? AND answer IN (?,'*')").bind(date, round, answer).all()).results;
+  const total = rows.find(r => r.answer === '*')?.n || 0, same = rows.find(r => r.answer === answer)?.n || 0;
+  return total ? { percent: Math.round(same / total * 100), same, total } : null;
 }
 async function api(request, env, url, ctx) {
   await loadBank(env, ctx);
@@ -97,13 +114,13 @@ async function api(request, env, url, ctx) {
     const run = await ownRun(env, url.searchParams.get('run'), player);
     if (!run?.completed) return fail('Finish your walk before opening the answer sheet.', 403);
     const puzzle = puzzleFor(run.date);
-    const population = (await env.DB.prepare("SELECT r.id,SUM(a.score) AS score FROM runs r JOIN answers a ON a.run_id=r.id WHERE r.date=? AND r.mode='daily' AND r.completed=1 GROUP BY r.id").bind(run.date).all()).results;
+    const population = await remember(env, `pop|${run.date}`, 15000, async () => (await env.DB.prepare("SELECT id,score FROM runs WHERE date=? AND mode='daily' AND completed=1").bind(run.date).all()).results);
     const own = await state(env, run);
     const others = population.filter(p => p.id !== run.id);
     const dist = Array.from({ length: 71 }, () => 0);
     others.forEach(p => dist[Math.min(70, Math.floor(p.score / 10))]++);
-    const said = (await env.DB.prepare("SELECT a.round,a.answer,COUNT(*) AS n FROM answers a JOIN runs r ON r.id=a.run_id WHERE r.date=? AND r.mode='daily' GROUP BY a.round,a.answer").bind(run.date).all()).results;
-    const totals = Array(7).fill(0); said.forEach(x => totals[x.round] += x.n);
+    const counts = await remember(env, `said|${run.date}`, 15000, async () => (await env.DB.prepare("SELECT round,answer,n FROM answer_counts WHERE date=?").bind(run.date).all()).results);
+    const said = counts.filter(x => x.answer !== '*'), totals = Array(7).fill(0); counts.filter(x => x.answer === '*').forEach(x => totals[x.round] = x.n);
     const pct = (round, answer) => { const n = said.find(x => x.round === round && x.answer === answer)?.n || 0; return totals[round] ? Math.round(n / totals[round] * 100) : null; };
     // The answer sheet: hand-made and stored answers, plus the most familiar knowledge-base ones.
     const lists = await Promise.all(puzzle.prompts.map(async p => {
@@ -174,7 +191,9 @@ async function api(request, env, url, ctx) {
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare('INSERT OR IGNORE INTO answers(run_id,round,raw_answer,answer,tier,score,created_at) SELECT id,?,?,?,?,?,? FROM runs WHERE id=? AND next_round=? AND round_start IS NOT NULL AND completed=0').bind(result.round,result.rawAnswer,result.answer,result.tier,result.score,now,run.id,result.round),
-      env.DB.prepare('UPDATE runs SET next_round=?,round_start=NULL,completed=? WHERE id=? AND next_round=? AND EXISTS(SELECT 1 FROM answers WHERE run_id=? AND round=?)').bind(result.round+1,result.round===6?1:0,run.id,result.round,run.id,result.round),
+      env.DB.prepare('UPDATE runs SET next_round=?,round_start=NULL,completed=?,score=score+?,finished_at=? WHERE id=? AND next_round=? AND EXISTS(SELECT 1 FROM answers WHERE run_id=? AND round=? AND created_at=?)').bind(result.round+1,result.round===6?1:0,result.score,now,run.id,result.round,run.id,result.round,now),
+      // Per-day answer counts for the "X% said this" line; only when this request stored the answer.
+      ...(run.mode === 'daily' ? [result.answer, '*'].filter(Boolean).map(a => env.DB.prepare("INSERT INTO answer_counts(date,round,answer,n) SELECT ?,?,?,1 WHERE EXISTS(SELECT 1 FROM answers WHERE run_id=? AND round=? AND created_at=?) ON CONFLICT(date,round,answer) DO UPDATE SET n=n+1").bind(run.date,result.round,a,run.id,result.round,now)) : []),
     ]);
     const fresh = await state(env, await ownRun(env,run.id,player));
     const accepted = fresh.results.find(r => r.round === result.round);

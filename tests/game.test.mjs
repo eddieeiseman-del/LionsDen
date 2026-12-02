@@ -17,6 +17,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0005_answer_store.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0006_knowledge_base.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0007_linked_questions.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0008_read_efficiency.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -232,7 +233,8 @@ test('knowledge-base answers: matched from the database, typos confirmed, sample
   const add=(key,name,pop,tier='deepcut')=>s.env.DB.prepare("INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,source,origin,popularity,created_at,updated_at) VALUES(?,?,?,?,?,'bulk_import','kb:wikidata',?,1,1)").bind(qk,key,name,p.text,tier,pop).run();
   for(let i=0;i<120;i++)await add('kbfiller'+i,'Kb Filler '+i,i);
   await add('quorlandmarkvale','Quorland Markvale',500,'rare');
-  await s.env.DB.prepare("INSERT INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,created_at) VALUES(?,?,?,?,'bulk_import',1)").bind(qk,'markvale','quorlandmarkvale','Markvale').run();
+  await s.env.DB.prepare("INSERT INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,origin,created_at) VALUES(?,?,?,?,'bulk_import','kb:wikidata',1)").bind(qk,'markvale','quorlandmarkvale','Markvale').run();
+  await s.env.DB.prepare('INSERT INTO kb_counts(question_key,total) VALUES(?,121)').bind(qk).run();
   const { storedAnswers } = await import('../src/answer-store.mjs');
   assert.equal((await storedAnswers(s.env,qk,{fresh:true})).answers.length,0,'knowledge-base rows stay out of memory');
   let r=await s.call('/api/answer',{runId:game.runId,round:0,answer:'Quorland Markvle'});

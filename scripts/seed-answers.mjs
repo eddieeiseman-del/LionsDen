@@ -140,7 +140,10 @@ const sql = v => v === null || v === undefined ? 'NULL' : typeof v === 'number' 
 export function buildSql({ answers, aliases }, now = Date.now()) {
   const lines = [];
   for (const a of answers) lines.push(`INSERT INTO bank_answers(question_key,canonical_key,canonical_name,question_text,tier,rarity_score,source,origin,popularity,hit_count,created_at,updated_at) VALUES(${[a.qKey, a.key, a.name, a.text, a.tier, a.rarity ?? null, a.source, a.origin ?? null, a.popularity ?? null].map(sql).join(',')},0,${now},${now}) ON CONFLICT(question_key,canonical_key) DO NOTHING;`);
-  for (const a of aliases) lines.push(`INSERT OR IGNORE INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,created_at) VALUES(${[a.qKey, a.aliasKey, a.key, a.alias, a.source || 'bulk_import'].map(sql).join(',')},${now});`);
+  const originOf = new Map(answers.map(a => [a.qKey + '|' + a.key, a.origin ?? null]));
+  for (const a of aliases) lines.push(`INSERT OR IGNORE INTO bank_aliases(question_key,alias_key,canonical_key,alias,source,origin,created_at) VALUES(${[a.qKey, a.aliasKey, a.key, a.alias, a.source || 'bulk_import', originOf.get(a.qKey + '|' + a.key) ?? null].map(sql).join(',')},${now});`);
+  // Keep the answer sheet's "+ N more" counts current.
+  if (answers.some(a => a.origin)) lines.push("INSERT OR REPLACE INTO kb_counts(question_key,total) SELECT question_key,COUNT(*) FROM bank_answers WHERE origin LIKE 'kb:%' AND source='bulk_import' GROUP BY question_key;");
   return lines.join('\n') + '\n';
 }
 /** The hand-made bank as 'seeded' rows, so hit counts cover every answer from the start. */
