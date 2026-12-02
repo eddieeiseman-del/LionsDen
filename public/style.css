@@ -253,3 +253,15 @@ h1,h2,h3,.hero-word,.eyebrow,.landing .eyebrow,.prompt-card h2,.result-score str
 @keyframes walk-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 /* "NITTILLION" is 10 letters: keep it clear of the corner buttons on phones. */
 @media(max-width:699px){.hero-word{font-size:clamp(32px,8.6vw,72px)!important}}
+/* Thank-you announcement (start screen only). */
+.announce{max-width:440px;text-align:center}
+.announce h2{font-size:32px;line-height:1.05;margin:6px 0 14px}
+.announce .eyebrow{font-size:14px;letter-spacing:.22em;color:var(--cyan);margin:0}
+.announce-lead{font-size:19px;line-height:1.4;margin:0 0 12px;color:var(--foam)}
+.announce-ask{font-size:19px;line-height:1.4;margin:0 0 20px;color:var(--foam)}
+.announce-ask b{color:#ffffff}
+.announce-link{display:flex;gap:8px;margin:0 0 12px}
+.announce-link input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #35506f;background:#0c1a2e;color:var(--foam)}
+.announce-link button,.announce-share{font:inherit;font-weight:700;font-size:17px;letter-spacing:.06em;padding:10px 16px;border-radius:10px;border:0;background:#ffffff;color:#0b2150;cursor:pointer;white-space:nowrap}
+.announce-share{width:100%;margin:0 0 14px;background:#9fc4f0}
+.announce-sign{font-size:15px;color:var(--muted);margin:6px 0 0}

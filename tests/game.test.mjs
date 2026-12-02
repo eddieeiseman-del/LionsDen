@@ -252,3 +252,8 @@ test('linked questions share one answer pool',async()=>{
   for(const [from,to] of Object.entries(LINKED)){assert.ok(texts.has(from)&&texts.has(to),`${from} / ${to} must both be questions`);assert.equal(questionKey(from),questionKey(to));}
   assert.notEqual(questionKey('Name a residence hall'),questionKey('Name a Penn State club'));
 });
+test('the thank-you announcement only exists when switched on',()=>{
+  assert.doesNotMatch(homePage({}),/announce-dialog/);
+  const page=homePage({ANNOUNCEMENT:'on',SITE_URL:'https://example.test'});
+  assert.match(page,/id="announce-dialog"/);assert.match(page,/value="https:\/\/example.test"/);assert.match(page,/send it to your friends/);
+});
