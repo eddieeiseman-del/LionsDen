@@ -34,7 +34,7 @@ export const RECIPES = {
     { type: 'wikidata', where: `${NEARBY} ?x wdt:P31/wdt:P279* wd:Q486972.` },
   ],
   'Name another college or university in Pennsylvania': [
-    { type: 'wikidata', where: `?x wdt:P31/wdt:P279* wd:Q38723; wdt:P131+ ${PA}. FILTER(?x != ${PSU})` },
+    { type: 'wikidata', where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. VALUES ?type { wd:Q3918 wd:Q189004 wd:Q2385804 wd:Q1336920 wd:Q875538 wd:Q902104 wd:Q15936437 wd:Q38723 wd:Q23002054 wd:Q1371037 } ?x wdt:P31 ?type. FILTER(?x != ${PSU})` },
   ],
   "Name a species of wild cat": [
     { type: 'wikidata', where: '?x wdt:P171+ wd:Q25265; wdt:P105 wd:Q7432.' },
@@ -49,7 +49,7 @@ export const RECIPES = {
   'Name a famous Penn State alum': [{ type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P31 wd:Q5.` }],
   'Name a word or phrase that starts with "Lion"': [{ type: 'prefix', prefix: 'lion' }],
   'Name an Olympian who was also on a Penn State sports team': [
-    { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P1344 ?e. ?e wdt:P361* ?g. ?g wdt:P31 ?gk. ?gk wdt:P279* ?og. ?og rdfs:label "Olympic Games"@en.` },
+    { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P1344 ?e. ?e wdt:P31 ?type. ?type rdfs:label ?tl. FILTER(LANG(?tl) = "en" && CONTAINS(?tl, "Olympic"))` },
   ],
   'Name a historic site, famous statue, or landmark in Pennsylvania': [
     { type: 'wikidata', max: 1500, where: `?d rdfs:label "National Historic Landmark"@en. ?x wdt:P1435 ?d; wdt:P131+ ${PA}.` },
