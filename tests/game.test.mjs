@@ -16,6 +16,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0004_misses.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0005_answer_store.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0006_knowledge_base.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0007_linked_questions.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -242,4 +243,10 @@ test('knowledge-base answers: matched from the database, typos confirmed, sample
   const review=await s.call('/api/review?run='+game.runId);
   const list=review.body.prompts[0].answers.map(a=>a.answer);
   assert.ok(list.includes('Quorland Markvale'));assert.equal(review.body.prompts[0].more,21);
+});
+test('linked questions share one answer pool',async()=>{
+  const { questionKey, LINKED } = await import('../src/answer-store.mjs');
+  const texts=new Set(BANK.flat().map(p=>p.text));
+  for(const [from,to] of Object.entries(LINKED)){assert.ok(texts.has(from)&&texts.has(to),`${from} / ${to} must both be questions`);assert.equal(questionKey(from),questionKey(to));}
+  assert.notEqual(questionKey('Name a residence hall'),questionKey('Name a Penn State club'));
 });

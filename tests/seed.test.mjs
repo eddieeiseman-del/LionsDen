@@ -27,7 +27,8 @@ test('seeder: --all covers every question once; --sync-seeded mirrors the hand-m
   let calls = 0;
   const client = { beta: { messages: { stream: () => ({ finalMessage: async () => { calls++; return { stop_reason: 'end_turn', parsed_output: { answers: [] }, usage: {} }; } }) } } };
   await main(['--all', '--angles', 'common'], { client, log: () => {}, bank: BANK });
-  assert.equal(calls, new Set(BANK.flat().map(p => p.text.toLowerCase().replace(/[^a-z0-9]/g, ''))).size);
+  const { questionKey } = await import('../src/answer-store.mjs');
+  assert.equal(calls, new Set(BANK.flat().map(p => questionKey(p.text))).size, 'one call per distinct question (linked wordings count once)');
   const seeded = seededRows(BANK);
   assert.ok(seeded.answers.length > 4000);
   assert.ok(seeded.answers.every(a => a.source === 'seeded'));

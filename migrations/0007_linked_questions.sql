@@ -1,0 +1,32 @@
+-- Linked questions share one answer pool (see LINKED in src/answer-store.mjs). Move anything
+-- stored under the newer wording to the shared key; on a clash keep the existing row.
+UPDATE OR IGNORE bank_answers SET question_key='nameapennstatetraditionoryearlyevent' WHERE question_key='nameapennstatetradition';
+UPDATE OR IGNORE bank_aliases SET question_key='nameapennstatetraditionoryearlyevent' WHERE question_key='nameapennstatetradition';
+UPDATE OR IGNORE rejected_answers SET question_key='nameapennstatetraditionoryearlyevent' WHERE question_key='nameapennstatetradition';
+DELETE FROM bank_answers WHERE question_key='nameapennstatetradition';
+DELETE FROM bank_aliases WHERE question_key='nameapennstatetradition';
+DELETE FROM rejected_answers WHERE question_key='nameapennstatetradition';
+UPDATE OR IGNORE bank_answers SET question_key='nameamajorordegreeprogramofferedatpennstate' WHERE question_key='nameamajorofferedbypennstate';
+UPDATE OR IGNORE bank_aliases SET question_key='nameamajorordegreeprogramofferedatpennstate' WHERE question_key='nameamajorofferedbypennstate';
+UPDATE OR IGNORE rejected_answers SET question_key='nameamajorordegreeprogramofferedatpennstate' WHERE question_key='nameamajorofferedbypennstate';
+DELETE FROM bank_answers WHERE question_key='nameamajorofferedbypennstate';
+DELETE FROM bank_aliases WHERE question_key='nameamajorofferedbypennstate';
+DELETE FROM rejected_answers WHERE question_key='nameamajorofferedbypennstate';
+UPDATE OR IGNORE bank_answers SET question_key='nameastreetorroadinstatecollegeoroncampus' WHERE question_key='nameastreetinaroundpennstate';
+UPDATE OR IGNORE bank_aliases SET question_key='nameastreetorroadinstatecollegeoroncampus' WHERE question_key='nameastreetinaroundpennstate';
+UPDATE OR IGNORE rejected_answers SET question_key='nameastreetorroadinstatecollegeoroncampus' WHERE question_key='nameastreetinaroundpennstate';
+DELETE FROM bank_answers WHERE question_key='nameastreetinaroundpennstate';
+DELETE FROM bank_aliases WHERE question_key='nameastreetinaroundpennstate';
+DELETE FROM rejected_answers WHERE question_key='nameastreetinaroundpennstate';
+UPDATE OR IGNORE bank_answers SET question_key='nameabigtenteamnicknameormascot' WHERE question_key='nameab1gmascotcurrentorpast';
+UPDATE OR IGNORE bank_aliases SET question_key='nameabigtenteamnicknameormascot' WHERE question_key='nameab1gmascotcurrentorpast';
+UPDATE OR IGNORE rejected_answers SET question_key='nameabigtenteamnicknameormascot' WHERE question_key='nameab1gmascotcurrentorpast';
+DELETE FROM bank_answers WHERE question_key='nameab1gmascotcurrentorpast';
+DELETE FROM bank_aliases WHERE question_key='nameab1gmascotcurrentorpast';
+DELETE FROM rejected_answers WHERE question_key='nameab1gmascotcurrentorpast';
+UPDATE OR IGNORE bank_answers SET question_key='nameapennstatestudentorganization' WHERE question_key='nameapennstateclub';
+UPDATE OR IGNORE bank_aliases SET question_key='nameapennstatestudentorganization' WHERE question_key='nameapennstateclub';
+UPDATE OR IGNORE rejected_answers SET question_key='nameapennstatestudentorganization' WHERE question_key='nameapennstateclub';
+DELETE FROM bank_answers WHERE question_key='nameapennstateclub';
+DELETE FROM bank_aliases WHERE question_key='nameapennstateclub';
+DELETE FROM rejected_answers WHERE question_key='nameapennstateclub';

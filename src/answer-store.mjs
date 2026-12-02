@@ -7,8 +7,19 @@ import { looseKey, normalize, distance, allowanceFor } from '../public/rules.mjs
 export const SOURCES = ['seeded', 'bulk_import', 'ai_verified', 'pending_review'];
 /** Sources whose answers score. pending_review waits for approval on /admin. */
 export const ACCEPTED = new Set(['bulk_import', 'ai_verified']);
-/** One key per question text, so a question reused on several days shares its answers. */
-export const questionKey = text => normalize(text).slice(0, 200);
+// Questions asked in different words that share one answer pool (newer wording -> older one).
+// Anything accepted, rejected or counted for one counts for both. Keep in sync with
+// migrations/0007_linked_questions.sql if a pair is added after answers have been stored.
+export const LINKED = {
+  'Name a Penn State tradition': 'Name a Penn State tradition or yearly event',
+  'Name a major offered by Penn State': 'Name a major or degree program offered at Penn State',
+  'Name a street in/around Penn State': 'Name a street or road in State College or on campus',
+  'Name a B1G mascot (current or past)': 'Name a Big Ten team nickname or mascot',
+  'Name a Penn State club': 'Name a Penn State student organization',
+};
+const LINKED_KEYS = new Map(Object.entries(LINKED).map(([from, to]) => [normalize(from).slice(0, 200), normalize(to).slice(0, 200)]));
+/** One key per question, shared across days and across linked wordings (LINKED). */
+export const questionKey = text => { const key = normalize(text).slice(0, 200); return LINKED_KEYS.get(key) || key; };
 /** Key for answers and aliases: case, punctuation, leading "the/a/an", plural "s" ignored. */
 export const answerKey = text => looseKey(text);
 
