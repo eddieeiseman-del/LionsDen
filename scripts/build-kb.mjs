@@ -49,6 +49,7 @@ async function fetchText(url, init = {}, tries = 4) {
 // ---------- Wikidata ----------
 export function sparqlFor(where, max = 3000) {
   return `SELECT ?x ?title ?links (GROUP_CONCAT(DISTINCT ?alt; separator="|") AS ?alts) WHERE {
+  hint:Query hint:optimizer "None".
   { SELECT DISTINCT ?x WHERE { ${where} } LIMIT ${max * 2} }
   ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?title.
   ?x wikibase:sitelinks ?links.
@@ -171,7 +172,8 @@ export async function main(argv, { log = console.log, bank: given = null, fetchS
   for (const q of questions) {
     for (const source of RECIPES[q.text]) {
       try {
-        const found = await fetchSource(source);
+        const skip = new Set((source.exclude || []).map(answerKey));
+        const found = (await fetchSource(source)).filter(f => !skip.has(answerKey(cleanName(f.title) || f.title)));
         const rows = rowsFrom(q, found, { person: !!source.person, commonWords: common });
         plan.answers.push(...rows.answers); plan.aliases.push(...rows.aliases);
         log(`${q.text} · ${source.type}: ${found.length} found, ${rows.answers.length} new answers, ${rows.aliases.length} aliases`);

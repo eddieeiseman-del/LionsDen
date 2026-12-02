@@ -11,6 +11,7 @@
 // Options
 //   person: true   also accept a person's last name when no other answer shares it
 //   max: N         keep at most the N most familiar results
+//   exclude: [...]  names to drop (Wikidata mistakes found on review)
 
 const PSU = 'wd:Q739627'; // Pennsylvania State University
 const PA = 'wd:Q1400'; // Pennsylvania
@@ -22,7 +23,7 @@ const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel.
 
 export const RECIPES = {
   'Name a famous lion (real or fictional)': [
-    { type: 'wikidata', where: '?x wdt:P10241 wd:Q140.' },
+    { type: 'wikidata', where: '?x wdt:P10241 wd:Q140.', exclude: ['Bucephalus', 'Killing of Cecil the lion'] },
     { type: 'wikidata', where: '?x wdt:P31 ?c. ?c rdfs:label "fictional lion"@en.' },
   ],
   'Name a Penn State football player who went on to play in the NFL': [
