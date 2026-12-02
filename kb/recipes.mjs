@@ -25,7 +25,7 @@ const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel.
 export const RECIPES = {
   'Name a famous lion (real or fictional)': [
     { type: 'wikidata', where: '?x wdt:P10241 wd:Q140.', exclude: ['Bucephalus', 'Killing of Cecil the lion'] },
-    { type: 'wikidata', where: '?x wdt:P31 ?c. ?c rdfs:label "fictional lion"@en.' },
+    { type: 'wikidata', where: '?c rdfs:label "fictional lion"@en. ?x wdt:P31 ?c.' },
   ],
   'Name a Penn State football player who went on to play in the NFL': [
     { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P54 ?team. ?team wdt:P118 wd:Q1215884.` },
@@ -53,7 +53,8 @@ export const RECIPES = {
     { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P1344 ?e. ?e wdt:P31 ?type. ?type rdfs:label ?tl. FILTER(LANG(?tl) = "en" && CONTAINS(?tl, "Olympic"))` },
   ],
   'Name a historic site, famous statue, or landmark in Pennsylvania': [
-    { type: 'wikidata', max: 1500, where: `?d rdfs:label "National Historic Landmark"@en. ?x wdt:P1435 ?d; wdt:P131+ ${PA}.` },
+    // National Historic Landmarks (Q624232) in Pennsylvania; start from places in the state, which is fast.
+    { type: 'wikidata', max: 1500, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. ?x wdt:P1435 wd:Q624232.` },
   ],
   'Name a Big Ten football stadium (past or present)': [
     { type: 'wikidata', where: '?x wdt:P466 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en. ?team wdt:P641 ?sport. ?sport rdfs:label "American football"@en.', keepIf: 'Stadium|Field|Bowl|Coliseum|Metrodome' },
