@@ -131,3 +131,7 @@ Answers live in two layers, merged per question at answer time (`src/answer-stor
 - `--id d6p1` or `--all`; dry run by default, `--apply remote|local` to write. Results are cached in `output/kb-cache`. Run behind the sandbox proxy with `NODE_USE_ENV_PROXY=1` (the npm script sets it).
 - Live checks (`ANTHROPIC_API_KEY`) still run for anything the knowledge base misses; set the Worker variable `LIVE_CHECKS=off` to turn them off entirely.
 - **Linked questions**: questions asked in different words share one answer pool (`LINKED` in `src/answer-store.mjs`, migration `0007_linked_questions.sql`).
+
+## Announcement
+
+A thank-you pop-up on the start screen asking players to share the game. It shows once a day until closed, never during a walk, with a copyable link (and the phone share sheet where available). Turn it on with the Worker variable `ANNOUNCEMENT=on`; the link is `SHARE_URL` (falls back to `SITE_URL`). Remove the variable and redeploy to turn it off.
