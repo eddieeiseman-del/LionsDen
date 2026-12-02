@@ -14,6 +14,9 @@ test('rhymes use the sound from the last stressed vowel', () => {
 test('names are cleaned, lists and crude words dropped, last names found', () => {
   assert.equal(cleanName('John Urschel (American football)'), 'John Urschel');
   assert.equal(cleanName('List of Penn State people'), null);
+  assert.equal(cleanName('Bellefonte, Pennsylvania'), 'Bellefonte');
+  assert.equal(cleanName('Benner Township, Centre County, Pennsylvania'), 'Benner Township');
+  assert.equal(cleanName('Washington, D.C.'), 'Washington');
   assert.equal(cleanName('Masturbate'), null);
   assert.equal(lastName('Ki-Jana Carter'), 'Carter');
   assert.equal(lastName('Joey Porter Jr.'), 'Porter');

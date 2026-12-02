@@ -104,10 +104,12 @@ async function prefixed(source) {
 
 // ---------- Turning results into answers ----------
 const SUFFIX = /^(jr|sr|ii|iii|iv)\.?$/i;
+const US_STATES = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|D\\.C\\.';
 // Real words, but not ones to show on a family-friendly answer sheet.
 const CRUDE = /^(masturbat|ejaculat|castrat|copulat|urinat|impregnat|fornicat|defecat|orgasm|sex|porn|rape|whore|slut|fuck|shit|cunt|cock|dick|piss|bitch|bastard|nigg|fag)/i;
 export function cleanName(title) {
-  const name = title.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+  // "Bellefonte, Pennsylvania" and "Benner Township, Centre County, Pennsylvania" -> the place name.
+  const name = title.replace(/\s*\([^)]*\)\s*$/, '').replace(new RegExp(`,\\s*([^,]+ County,\\s*)?(${US_STATES})$`), '').replace(/\s+/g, ' ').trim();
   if (!name || name.length > 80 || /^(list|lists|index|outline) of /i.test(name) || /disambiguation/i.test(title) || CRUDE.test(name)) return null;
   return name;
 }
