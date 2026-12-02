@@ -1,4 +1,4 @@
-# Lion's Den 🦁
+# Nittillion 🦁
 
 **An unofficial daily Penn State trivia game.** Seven prompts a day, 25 seconds each. Every answer walks your lion across a pixel campus: obvious answers barely get you out of the dorms; rare ones carry you past the HUB, Pattee Library, Old Main, the Creamery and Beaver Stadium to the summit of Mount Nittany.
 
@@ -103,9 +103,9 @@ Questions and answers can live in a Google Sheet instead of `src/puzzles.mjs`. S
 
 ## Answer finder (grows the bank)
 
-`tools/answer-finder.gs` is a Google Apps Script for the answer bank Sheet. It adds a **Lion's Den** menu that asks Claude (`claude-opus-5-5`, with web search to check facts) for more correct answers to the questions you pick, and also offers any correct answers players typed that weren't accepted (read from `/admin/misses.json` when the admin key is set). Suggestions land in a **Suggestions** tab with tick boxes; "Add ticked" or "Add ALL" moves them into Answers, and the game picks them up within minutes. It never suggests an answer already on the list.
+`tools/answer-finder.gs` is a Google Apps Script for the answer bank Sheet. It adds a **Nittillion** menu that asks Claude (`claude-opus-5-5`, with web search to check facts) for more correct answers to the questions you pick, and also offers any correct answers players typed that weren't accepted (read from `/admin/misses.json` when the admin key is set). Suggestions land in a **Suggestions** tab with tick boxes; "Add ticked" or "Add ALL" moves them into Answers, and the game picks them up within minutes. It never suggests an answer already on the list.
 
-Setup: in the Sheet, Extensions > Apps Script, replace `Code.gs` with this file, save, reload the Sheet, then Lion's Den > Settings > Set Claude API key (from console.anthropic.com; stored in the user's private script properties). Requests use the Message Batches API (half price, results in roughly 5-30 minutes, checked every 5 minutes by a timer that removes itself). The finder logs each run and its approximate cost in a **Finder log** tab. If web search is disabled for your Claude organization, enable it in the Claude Console or turn it off from the Settings menu. `tests/answer-finder.test.mjs` runs the script against a stand-in Sheet and API.
+Setup: in the Sheet, Extensions > Apps Script, replace `Code.gs` with this file, save, reload the Sheet, then Nittillion > Settings > Set Claude API key (from console.anthropic.com; stored in the user's private script properties). Requests use the Message Batches API (half price, results in roughly 5-30 minutes, checked every 5 minutes by a timer that removes itself). The finder logs each run and its approximate cost in a **Finder log** tab. If web search is disabled for your Claude organization, enable it in the Claude Console or turn it off from the Settings menu. `tests/answer-finder.test.mjs` runs the script against a stand-in Sheet and API.
 
 ## Answer store, live checks and the seeder
 

@@ -102,7 +102,7 @@ export function matchAnswer(input, answers) {
   if (trimmed !== String(input).trim() && trimmed) return matchAnswer(trimmed, answers);
   return null;
 }
-export function shareText(day, results, { name = "Lion's Den", url = '' } = {}) {
+export function shareText(day, results, { name = "Nittillion", url = '' } = {}) {
   const score = results.reduce((s, r) => s + r.score, 0);
   return `${name} #${day} 🦁\n${score}/700 · ${(score * 10).toLocaleString('en-US')} steps\n${results.map(r => TIERS[r.tier]?.emoji || '⬛').join('')}${url ? '\n' + url : ''}`;
 }

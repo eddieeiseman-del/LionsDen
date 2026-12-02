@@ -10,7 +10,7 @@ function seed(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.flo
 import { STOPS } from './rules.mjs';
 export { STOPS };
 const SPREAD=2.5;
-const CAPTIONS=[[500,'class starts in 5 minutes'],[1500,'the bus loop rumbles past'],[2500,'shortcut across the lawn'],[3300,'the bell tower chimes'],[4500,'brain freeze incoming'],[5500,'tailgate smoke on the breeze'],[6350,'the trail gets steep'],[6750,'almost to the overlook'],[7000,'the lion’s den — a perfect walk ends here']];
+const CAPTIONS=[[500,'class starts in 5 minutes'],[1500,'the bus loop rumbles past'],[2500,'shortcut across the lawn'],[3300,'the bell tower chimes'],[4500,'brain freeze incoming'],[5500,'tailgate smoke on the breeze'],[6350,'the trail gets steep'],[6750,'almost to the overlook'],[7000,'the summit — a perfect walk ends here']];
 // Sky through the day: morning at the dorms, golden hour by the stadium, sunset on the summit.
 const SKY=[[0,'#3f7fcf','#d8e9fb'],[3500,'#3b78c9','#cfe3f7'],[5200,'#4a68ad','#f4d6a6'],[7000,'#283b78','#f29b68']];
 const skyAt=d=>{let i=SKY.findIndex(([x])=>x>d);if(i<0)return SKY.at(-1).slice(1);if(!i)return SKY[0].slice(1);const[a,t1,b1]=SKY[i-1],[b,t2,b2]=SKY[i],t=(d-a)/(b-a);return[mixHex(t1,t2,t),mixHex(b1,b2,t)];};

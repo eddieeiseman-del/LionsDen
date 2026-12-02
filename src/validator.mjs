@@ -13,7 +13,7 @@ const Verdict = z.object({
   reason: z.string(),
 });
 
-const SYSTEM = `You judge answers for Lion's Den, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt such as "Name a residence hall". A player typed an answer that is not on the game's list. Decide whether it is a correct answer to that prompt.
+const SYSTEM = `You judge answers for Nittillion, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt such as "Name a residence hall". A player typed an answer that is not on the game's list. Decide whether it is a correct answer to that prompt.
 
 Be fair to the player: accept nicknames, abbreviations, casual or student names, singular/plural forms and misspellings of a correct answer, and anything a reasonable judge would count as correct. Reject: wrong answers, answers to a different question, vague non-answers ("stuff", "idk", "everything"), jokes that aren't correct answers, offensive content, and anything you can't confirm is true. For people, places and businesses, accept only real ones that fit the prompt.
 

@@ -42,7 +42,7 @@ const Batch = z.object({
   })),
 });
 
-const SYSTEM = `You build answer lists for Lion's Den, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt; a player has 25 seconds to type one answer, and any correct answer on the list scores. Players get frustrated when a correct answer isn't accepted, so lists should be broad.
+const SYSTEM = `You build answer lists for Nittillion, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt; a player has 25 seconds to type one answer, and any correct answer on the list scores. Players get frustrated when a correct answer isn't accepted, so lists should be broad.
 
 For each answer give:
 - canonical_name: the standard, properly spelled and capitalized name.

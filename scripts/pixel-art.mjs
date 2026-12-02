@@ -1,4 +1,4 @@
-// Original, reproducible illustrations for Lion's Den. Generic shapes only:
+// Original, reproducible illustrations for Nittillion. Generic shapes only:
 // no sampled pixels, external images, or university logos/marks.
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');

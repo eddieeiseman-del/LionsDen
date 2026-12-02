@@ -1,7 +1,7 @@
 /**
- * Lion's Den answer finder (Google Apps Script, bound to the answer bank Sheet).
+ * Nittillion answer finder (Google Apps Script, bound to the answer bank Sheet).
  *
- * Adds a "Lion's Den" menu. For the questions you pick, Claude looks for more correct answers
+ * Adds a "Nittillion" menu. For the questions you pick, Claude looks for more correct answers
  * (checking facts with web search) plus any correct answers players typed that weren't on the
  * list, and puts them in a "Suggestions" tab. Tick the ones you want, or use "Add all", and they
  * move into the Answers tab, which the game reads every few minutes.
@@ -10,7 +10,7 @@
  * Results usually arrive in 5-30 minutes; a timer checks every 5 minutes and stops itself after.
  *
  * Setup: Extensions > Apps Script, replace Code.gs with this file, save, reload the Sheet, then
- * Lion's Den > Settings > Set Claude API key. Raw HTTP is used because Apps Script has no official
+ * Nittillion > Settings > Set Claude API key. Raw HTTP is used because Apps Script has no official
  * Anthropic SDK.
  */
 
@@ -24,7 +24,7 @@ const SUGGESTION_HEADER = ['Add', 'Day', '#', 'Question', 'Tier', 'Answer', 'Als
 
 // ---------- Menu ----------
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu("Lion's Den")
+  SpreadsheetApp.getUi().createMenu("Nittillion")
     .addItem('Find more answers: selected question', 'findForSelection')
     .addItem('Find more answers: one day…', 'findForDay')
     .addItem('Find more answers: every question', 'findForAll')
@@ -127,7 +127,7 @@ function startSearch(ids) {
   props().setProperty('LD_BATCHES', JSON.stringify(pending));
   ensureTimer();
   log(`Started a search for ${requests.length} question(s). Batch ${batch.id}.`);
-  SpreadsheetApp.getActive().toast(`Searching ${requests.length} question(s). New answers will appear in the Suggestions tab, usually within 5–30 minutes.`, "Lion's Den", 10);
+  SpreadsheetApp.getActive().toast(`Searching ${requests.length} question(s). New answers will appear in the Suggestions tab, usually within 5–30 minutes.`, "Nittillion", 10);
 }
 
 /** What players typed that wasn't accepted, from the game's admin page (optional). */
@@ -144,7 +144,7 @@ function playerMisses() {
 }
 
 // ---------- The request to Claude ----------
-const SYSTEM = `You build answer lists for Lion's Den, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt like "Name a residence hall"; a player has 25 seconds to type one answer. Any correct answer on the list scores, and rarer answers score more:
+const SYSTEM = `You build answer lists for Nittillion, an unofficial daily Penn State trivia game modeled on Krillion. Each round shows a prompt like "Name a residence hall"; a player has 25 seconds to type one answer. Any correct answer on the list scores, and rarer answers score more:
 - Freshman (10): the obvious answers most players type.
 - Overthinker (15): the "obscure" answer lots of people think only they know.
 - Upperclass (30): solid answers someone who knows Penn State gives.
@@ -229,7 +229,7 @@ function importResults(batch) {
   if (rows.length) suggestions.getRange(suggestions.getLastRow() + 1, 1, rows.length, SUGGESTION_HEADER.length).setValues(rows);
   if (suggestions.getLastRow() > 1) suggestions.getRange(2, 1, suggestions.getLastRow() - 1, 1).insertCheckboxes();
   log(`Batch ${batch.id} finished: ${rows.length} new suggestion(s)${failed ? `, ${failed} question(s) failed (see above)` : ''}. Approximate cost $${cost.toFixed(2)}.`);
-  SpreadsheetApp.getActive().toast(`${rows.length} new answer suggestions are in the Suggestions tab.`, "Lion's Den", 10);
+  SpreadsheetApp.getActive().toast(`${rows.length} new answer suggestions are in the Suggestions tab.`, "Nittillion", 10);
 }
 
 // ---------- Approving ----------
@@ -263,7 +263,7 @@ function moveSuggestions(all) {
   suggestions.getRange(1, 1, keep.length, SUGGESTION_HEADER.length).setValues(keep);
   if (keep.length > 1) suggestions.getRange(2, 1, keep.length - 1, 1).insertCheckboxes();
   log(`Added ${add.length} answer(s) to the Answers tab.`);
-  SpreadsheetApp.getActive().toast(`Added ${add.length} answers. They go live in the game within a few minutes.`, "Lion's Den", 8);
+  SpreadsheetApp.getActive().toast(`Added ${add.length} answers. They go live in the game within a few minutes.`, "Nittillion", 8);
 }
 
 // ---------- Helpers ----------

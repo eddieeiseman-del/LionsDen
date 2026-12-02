@@ -209,7 +209,7 @@ body[data-phase="done"] .mascot{z-index:15}
 @media(prefers-reduced-motion:reduce){.mascot img{animation:none!important}}
 
 .dive-dot img,.review-dot img,.band-list img,.tier-line img,.land-icon{filter:drop-shadow(0 0 1px #ffffffcc) drop-shadow(0 0 4px #9fc4f066)}
-/* Lion's Den: crisp title (no glitch shadow), walk mode overrides. */
+/* Nittillion: crisp title (no glitch shadow), walk mode overrides. */
 .hero-word,.hero-word>span{text-shadow:3px 3px 0 #0b2150,-1px -1px 0 #0b2150,1px -1px 0 #0b2150,-1px 1px 0 #0b2150,0 0 24px #ffffff40!important;color:#ffffff;animation:none!important}
 .hero-word{letter-spacing:.06em!important}
 .hero-word>span{animation:letter-float 3.2s ease-in-out infinite!important;animation-delay:calc(var(--letter)*.18s)!important}
@@ -251,3 +251,5 @@ h1,h2,h3,.hero-word,.eyebrow,.landing .eyebrow,.prompt-card h2,.result-score str
 /* The answer chip points the way you walk. */
 .falling-answer:after{content:'▶';display:inline-block;margin-left:10px;font-size:17px;opacity:.85;animation:walk-arrow .7s ease-in-out infinite}
 @keyframes walk-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+/* "NITTILLION" is 10 letters: keep it clear of the corner buttons on phones. */
+@media(max-width:699px){.hero-word{font-size:clamp(32px,8.6vw,72px)!important}}

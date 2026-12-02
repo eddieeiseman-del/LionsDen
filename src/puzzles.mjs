@@ -1,4 +1,4 @@
-// Lion's Den question bank. Unofficial; not affiliated with or endorsed by Penn State.
+// Nittillion question bank. Unofficial; not affiliated with or endorsed by Penn State.
 //
 // Format: each prompt lists answers by tier. An entry is
 //   'Answer|alias|alias#optional quip'
