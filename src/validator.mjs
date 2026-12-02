@@ -4,7 +4,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 
-export const DEFAULT_MODEL = 'claude-opus-5-5';
+// Claude Haiku 5.5: fast and inexpensive for a yes/no answer check. Override with VALIDATOR_MODEL.
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
+// Server-side refusal fallback exists for these models only (not Haiku).
+const hasFallback = model => /^claude-(opus|sonnet|fable|mythos)-/.test(model);
 
 const Verdict = z.object({
   is_valid: z.boolean(),
@@ -46,11 +49,11 @@ export async function validateAnswer(env, promptText, raw, knownAnswers) {
   if (!client) return null;
   const known = knownAnswers.slice(0, 120).map(a => `- ${a}`).join('\n');
   try {
+    const model = env.VALIDATOR_MODEL || DEFAULT_MODEL;
     const response = await client.beta.messages.parse({
-      model: env.VALIDATOR_MODEL || DEFAULT_MODEL,
+      model,
       max_tokens: 4000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...(hasFallback(model) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
       output_config: { effort: 'low', format: betaZodOutputFormat(Verdict) },
       system: SYSTEM,
       messages: [{ role: 'user', content: `Prompt: ${JSON.stringify(promptText)}\n\nSome answers already on the list:\n${known}\n\nThe player typed: ${JSON.stringify(raw)}` }],

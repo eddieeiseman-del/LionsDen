@@ -173,7 +173,7 @@ test('unlisted answers: verified by the model, saved, reused, and wrong guesses 
   reply={is_valid:true,canonical_name:'Zebra Test Answer',rarity_score:55,reason:'Correct.'};
   let r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'zebra test answr'});
   assert.equal(r.body.result.answer,'Zebra Test Answer');assert.equal(r.body.result.tier,'rare');assert.equal(r.body.result.score,60);assert.equal(r.body.result.verified,true);
-  assert.equal(calls.length,1);assert.equal(calls[0].model,'claude-opus-5-5');assert.match(calls[0].messages[0].content,/zebra test answr/);
+  assert.equal(calls.length,1);assert.equal(calls[0].model,'claude-haiku-5-5');assert.equal(calls[0].fallbacks,undefined,'Haiku has no server-side fallback');assert.equal(calls[0].output_config.effort,'low');assert.match(calls[0].messages[0].content,/zebra test answr/);
   const row=await a.env.DB.prepare('SELECT * FROM bank_answers WHERE canonical_name=?').bind('Zebra Test Answer').first();
   assert.equal(row.source,'ai_verified');assert.equal(row.rarity_score,55);assert.equal(row.hit_count,1);
   assert.ok(await a.env.DB.prepare("SELECT 1 FROM bank_aliases WHERE alias='zebra test answr'").first());
