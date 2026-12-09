@@ -23,6 +23,13 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 13
+  "Name a Penn State basketball player (men's or women's, any era)": [
+    { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P106 ?job. ?job rdfs:label "basketball player"@en.` },
+  ],
+  'Name a Pennsylvania city or town': [
+    { type: 'wikidata', where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. ?x wdt:P31 ?k. ?k rdfs:label ?kl. VALUES ?kl { "city of Pennsylvania"@en "borough of Pennsylvania"@en "township of Pennsylvania"@en "census-designated place in the United States"@en "city in the United States"@en "borough"@en "home rule municipality"@en }` },
+  ],
   'Name a famous lion (real or fictional)': [
     { type: 'wikidata', where: '?x wdt:P10241 wd:Q140.', exclude: ['Bucephalus', 'Killing of Cecil the lion'] },
     { type: 'wikidata', where: '?c rdfs:label "fictional lion"@en. ?x wdt:P31 ?c.' },
