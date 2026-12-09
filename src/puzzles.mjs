@@ -265,10 +265,10 @@ export const DAYS = [
       krillion: ['Musser Gap#The trailhead locals use to sneak up Tussey.'],
     }),
     q('Name an animal you might spot on or around campus', {
-      plankton: ['Squirrel|Squirrels', 'Deer', 'Bird|Birds', 'Rabbit|Bunny', 'Cow|Cows'],
+      plankton: ['Squirrel|Squirrels', 'Deer', 'Bird|Birds', 'Rabbit|Bunny', 'Cow|Cows', 'Gray squirrel'],
       tooclever: ['Mountain lion|Cougar|Nittany Lion#Extinct in Pennsylvania since the 1800s — except the statue.', 'Freshmen|Freshman#Spotted in large herds every August.'],
       schooler: ['Groundhog', 'Chipmunk', 'Robin', 'Cardinal', 'Blue jay', 'Crow', 'Pigeon', 'Skunk', 'Raccoon', 'Opossum|Possum', 'Fox', 'Turkey|Wild turkey', 'Hawk|Red-tailed hawk', 'Duck', 'Goose|Canada goose', 'Sheep', 'Horse|Horses', 'Pig|Pigs', 'Chicken', 'Bee|Bees|Honeybee', 'Dog', 'Cat', 'Mouse', 'Bat', 'Owl', 'Trout', 'Worm', 'Butterfly', 'Moth', 'Firefly', 'Spider', 'Ant', 'Mosquito', 'Snake', 'Frog', 'Toad', 'Woodpecker', 'Sparrow', 'Starling', 'Goldfinch', 'Black bear|Bear', 'Fish', 'Goat|Goats', 'Spotted lanternfly|Lanternfly|Lanternflies', 'Stink bug', 'Ladybug', 'Black squirrel', 'Flies|Fly', 'Gnats', 'Grasshopper', 'Cricket', 'Caterpillar', 'Slug', 'Snail', 'Centipede', 'Beetle', 'Dragonfly', 'Hummingbird', 'Seagull'],
-      rare: ['Turkey vulture|Vulture', 'Great blue heron|Heron', 'Muskrat', 'Salamander', 'Garter snake', 'Mallard', 'Bald eagle', 'Peregrine falcon', 'Cooper\'s hawk|Coopers hawk', 'Mourning dove', 'Bluebird', 'Barn swallow', 'Chimney swift', 'Nuthatch', 'Chickadee', 'Titmouse|Tufted titmouse', 'Wren', 'Mockingbird', 'Catbird', 'Grackle', 'Red-winged blackbird', 'Brown trout', 'Coyote', 'Box turtle', 'Snapping turtle', 'Cicada', 'Yellow jacket|Wasp', 'Rat', 'Red fox', 'Gray squirrel', 'Red squirrel', 'Flying squirrel', 'Porcupine', 'Beaver', 'Otter', 'Elk', 'Bobcat', 'Rattlesnake|Timber rattlesnake', 'Hellbender', 'Crayfish', 'Bluegill', 'Carp', 'Alpaca', 'Llama', 'Mule', 'Rooster'],
+      rare: ['Turkey vulture|Vulture', 'Great blue heron|Heron', 'Muskrat', 'Salamander', 'Garter snake', 'Mallard', 'Bald eagle', 'Peregrine falcon', 'Cooper\'s hawk|Coopers hawk', 'Mourning dove', 'Bluebird', 'Barn swallow', 'Chimney swift', 'Nuthatch', 'Chickadee', 'Titmouse|Tufted titmouse', 'Wren', 'Mockingbird', 'Catbird', 'Grackle', 'Red-winged blackbird', 'Brown trout', 'Coyote', 'Box turtle', 'Snapping turtle', 'Cicada', 'Yellow jacket|Wasp', 'Rat', 'Red fox', 'Red squirrel', 'Flying squirrel', 'Porcupine', 'Beaver', 'Otter', 'Elk', 'Bobcat', 'Rattlesnake|Timber rattlesnake', 'Hellbender', 'Crayfish', 'Bluegill', 'Carp', 'Alpaca', 'Llama', 'Mule', 'Rooster'],
       deepcut: ['Mink', 'Weasel', 'Shrew', 'Vole', 'Brown creeper'],
       krillion: ['Cedar waxwing#The masked songbird nobody looks up for.'],
     }),
@@ -280,7 +280,7 @@ export const DAYS = [
       krillion: ['Contrabass bugle|Contra#Drum corps\' heaviest brass.'],
     }),
     q('Name a Big Ten football stadium (past or present)', {
-      plankton: ['Beaver Stadium|Beaver', 'Michigan Stadium|The Big House|Big House', 'Ohio Stadium|The Horseshoe|Horseshoe|The Shoe'],
+      plankton: ['Beaver Stadium|Beaver', 'Michigan Stadium|The Big House|Big House|scUM House', 'Ohio Stadium|The Horseshoe|Horseshoe|The Shoe'],
       schooler: ['Kinnick Stadium|Kinnick', 'Camp Randall Stadium|Camp Randall', 'Spartan Stadium', 'Rose Bowl', 'Los Angeles Memorial Coliseum|LA Coliseum|The Coliseum|Coliseum', 'Autzen Stadium|Autzen'],
       rare: ['Memorial Stadium', 'Husky Stadium', 'Ross-Ade Stadium|Ross Ade', 'SHI Stadium|Rutgers Stadium', 'Huntington Bank Stadium|TCF Bank Stadium', 'Lucas Oil Stadium|Lucas Oil#Home of the Big Ten Championship Game.'],
       deepcut: ['SECU Stadium|Maryland Stadium|Byrd Stadium', 'Ryan Field|Dyche Stadium', 'Martin Stadium', 'Wrigley Field|Wrigley#Northwestern has played home games there.'],
