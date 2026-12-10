@@ -159,7 +159,7 @@ export function seededRows(bank) {
 }
 
 function wrangler(args) {
-  return execFileSync('npx', ['wrangler', 'd1', 'execute', 'lions-den', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, CI: '1' } });
+  return execFileSync('npx', ['wrangler', 'd1', 'execute', 'lions-den', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, CI: '1' }, maxBuffer: 512 * 1024 * 1024 });
 }
 function dbArgs(apply) { return apply === 'remote' ? ['--remote', '--config', 'wrangler.production.jsonc'] : ['--local']; }
 /** Keys already in the store, so reruns don't ask the model to repeat itself. */

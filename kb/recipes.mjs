@@ -23,6 +23,10 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 14
+  'Name a famous person from Pennsylvania': [
+    { type: 'wikidata', person: true, max: 3000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P19 ?loc. ?x wdt:P31 wd:Q5. ?x wikibase:sitelinks ?sl. FILTER(?sl >= 12)` },
+  ],
   // Day 13
   "Name a Penn State basketball player (men's or women's, any era)": [
     { type: 'wikidata', person: true, where: `${atPSU} ?x wdt:P106 ?job. ?job rdfs:label "basketball player"@en.` },
