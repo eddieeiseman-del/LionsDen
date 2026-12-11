@@ -25,10 +25,10 @@ const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel.
 export const RECIPES = {
   // Day 16
   'Name a movie filmed in Pennsylvania': [
-    { type: 'wikidata', max: 2000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P915 ?loc. ?x wdt:P31 wd:Q11424.` },
+    { type: 'wikidata', max: 2000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P915 ?loc. ?x wdt:P31 wd:Q11424.`, exclude: ['The Avengers', 'Independence Day', 'Pretty Woman', 'A.I. Artificial Intelligence', 'Zack and Miri Make a Porno'] },
   ],
   'Name a famous university': [
-    { type: 'wikidata', max: 2500, where: `?x wdt:P31 ?k. ?k rdfs:label ?kl. VALUES ?kl { "university"@en "public university"@en "private university"@en "research university"@en "public research university"@en "land-grant university"@en "collegiate university"@en "liberal arts college"@en "technical university"@en "private not-for-profit educational institution"@en } ?x wikibase:sitelinks ?sl. FILTER(?sl >= 20)` },
+    { type: 'wikidata', max: 2500, where: `VALUES ?k { wd:Q3918 wd:Q875538 wd:Q902104 wd:Q15936437 wd:Q62078547 } ?x wdt:P31 ?k. ?x wikibase:sitelinks ?sl. FILTER(?sl >= 20)` },
   ],
   // Day 14
   'Name a famous person from Pennsylvania': [
