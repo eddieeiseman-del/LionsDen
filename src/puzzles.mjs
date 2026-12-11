@@ -722,6 +722,55 @@ export const DAYS = [
       krillion: ["Saint Joseph's Hawk|St. Joseph's Hawk|St. Joe's Hawk|St Joes Hawk|SJU Hawk#Saint Joseph's mascot flaps its wings nonstop for the entire game."],
     }),
   ),
+  // Day 15 (Dec 12). Approved by the owner. Wrestler and Old Main prompts were swapped out because Days 4 and 12 already asked them.
+  day(
+    q("Name a coffee shop in State College", {
+      plankton: ["Starbucks", "Dunkin'|Dunkin|Dunkin Donuts|Dunkin' Donuts", "Irving's|Irvings|Irving's Bagels"],
+      schooler: ["Elixr Coffee|Elixr|Elixr Coffee Roasters", "Saint's Café|Saints Cafe|Saint's Cafe|Saints", "Sowers Harvest Cafe|Sowers Harvest|Sowers", "Vibe Coffee|Vibe Coffee Co.|Vibe", "Rothrock Coffee|Rothrock", "Eden Valley Coffee|Eden Valley|Eden Valley Coffee Co.", "Dear Joe|Dear Joe Cafe", ],
+      rare: ["Panera|Panera Bread"],
+      krillion: ["W.C. Clarke's|WC Clarke's|WC Clarkes|W.C. Clarke's Coffee Roasters|Clarke's#A coffee roaster that is also a cheese shop."],
+    }),
+    q("Name something you'd see at a Penn State wrestling meet", {
+      plankton: ["Wrestlers|Wrestling", "Mat|Wrestling mat|Mats", "Rec Hall|Recreation Building", "Fans|Crowd|Students", "Referee|Ref|Refs"],
+      schooler: ["Singlets|Singlet", "Headgear|Ear guards", "Wrestling shoes|Shoes", "Takedown|Takedowns", "Pin|Fall|Pinfall", "Tech fall|Technical fall", "Major decision", "Decision", "Escape", "Reversal", "Near fall|Back points", "Riding time", "Overtime|Sudden victory", "Stalling|Stall call", "Whistle", "Scoreboard|Score", "Cael Sanderson|Cael|Sanderson", "Coaches|Coach", "Weight classes|Heavyweight|Weight class", "Weigh-ins|Weigh in", "Cheering|Chants|We Are chant", "Nittany Lion mascot|Nittany Lion|Mascot", "Iowa|Hawkeyes", "Blood time|Blood|Bloody nose", "Cauliflower ear", "Sold-out crowd|Sellout|Packed gym", "Hand raised|Raising the hand|Arm raise", "Dual meet|Dual", "Bonus points", "Team score|Team points", "Bench|Team bench", "Penn State flags|Flags", "Blue and white", "Mouthguard", "Kneepads|Knee pads", "Towels|Towel", "Water bottles", "Banners|Championship banners|NCAA banners"],
+      rare: ["Carter Starocci|Starocci", "Aaron Brooks", "Greg Kerkvliet|Kerkvliet", "Levi Haines", "Mitchell Mesenbrink|Mesenbrink", "Beau Bartlett", "Bo Nickal", "David Taylor", "Zain Retherford", "Vincenzo Joseph|Cenzo", "Jason Nolf", "Mark Hall", "Ed Ruth", "Roman Bravo-Young|RBY", "Nick Lee", "Max Dean", "Video review|Replay|Challenge", "Injury time|Trainer|Athletic trainer", "Bryce Jordan Center|BJC", "Ohio State", "Handshake|Handshakes", "Backflip|Backflips", "Media|Cameras|TV cameras", "Pep band|Band", "Ankle picks|Single leg|Double leg"],
+      deepcut: ["Disc flip|Coin flip|Choice of position", "Ride-out|Rideout"],
+      krillion: ["Challenge brick|Foam brick|Brick|Challenge block#Coaches throw a foam brick into the circle to ask for a video review."],
+    }),
+    q("Name something you'd see walking the Mall from the Allen Street Gates to Pattee", {
+      plankton: ["Students|People", "Elm trees|Elms|Trees", "Pattee Library|Pattee|The library", "Bikes|Bicycles|Bike"],
+      schooler: ["Paterno Library|Paterno", "Allen Street Gates|The gates", "Old Main", "Grass|Lawn|Lawns", "Sidewalk|Path|Walkway", "Benches|Bench", "Squirrels|Squirrel", "Scooters|Scooter", "Skateboards|Skateboarders", "Backpacks", "Snow", "Fall leaves|Leaves", "Lamp posts|Street lights|Lights", "Trash cans", "Chalk|Chalk messages|Chalking", "Tour groups|Campus tours|Tours", "Pollock Road|Pollock", "Dogs", "Club tables|Tabling|Flyers", "People on phones|Phones", "Birds", "Puddles|Rain|Umbrellas", "Couples", "Runners|Joggers", "Police|Cops", "Buses|CATA bus", "Penn State gear|Blue and white", "Headphones|AirPods", "Flowers"],
+      rare: ["Old Main bell|Bell tower|Clock tower", "Photographers|Graduation photos", "Hammocks", "Frisbee", "Preachers|Street preachers", "Protests|Protest", "Food trucks", "Maintenance crews|Groundskeepers", "Tree stumps|Stumps", "Signs|Sandwich boards", "Leaf blowers"],
+      krillion: ["Newly planted elms|Young elms|Replacement elms|New elms|Replanted elms#Penn State keeps replanting after losing nearly 100 of its roughly 300 elms to disease since 2007."],
+    }),
+    q('Name a word ending in "lion"', {
+      plankton: ["Million", "Billion", "Trillion", "Lion", "Stallion"],
+      schooler: ["Rebellion", "Medallion", "Battalion", "Pavilion", "Dandelion", "Sea lion", "Mountain lion", "Nittany Lion", "Zillion", "Gazillion", "Bazillion", "Kajillion|Gajillion|Kazillion", "Quadrillion", "Quintillion", "Sextillion", "Septillion", "Octillion", "Nonillion", "Decillion", "Scallion", "Bullion", "Vermilion|Vermillion", "Cotillion", "Hellion", "Antlion|Ant lion", "Cave lion"],
+      rare: ["Rapscallion", "Perihelion", "Parhelion", "Anthelion", "Ganglion", "Mullion", "Scullion", "Pillion", "Postilion|Postillion", "Centillion", "Vigintillion", "Modillion", "Undecillion", "Duodecillion"],
+      deepcut: ["Tatterdemalion"],
+      krillion: ["Aphelion#The point where Earth is farthest from the Sun, in early July."],
+    }),
+    q("Name something in a college student's backpack", {
+      plankton: ["Laptop|Computer|MacBook", "Notebook|Notebooks", "Pens|Pen", "Water bottle|Bottle|Hydro Flask|Stanley", "Charger|Laptop charger|Phone charger"],
+      schooler: ["Textbook|Textbooks|Books", "Folder|Folders|Binder", "Pencils|Pencil", "Calculator", "Headphones|AirPods|Earbuds", "Phone", "Keys", "Wallet", "Snacks|Granola bar|Chips", "ID card|id+ card|Student ID", "Gum", "Hand sanitizer", "Tissues", "Umbrella", "Planner|Agenda", "Highlighters|Highlighter", "Sticky notes|Post-its", "Chapstick|Lip balm", "iPad|Tablet", "Mouse", "Hoodie|Sweatshirt", "Advil|Medicine|Tylenol", "Mints", "Hair ties", "Glasses|Sunglasses", "Portable charger|Power bank", "Lanyard", "Coffee", "Energy drink", "Wrappers|Trash", "Loose papers|Papers|Old handouts", "Loose change|Change", "Lunch|Tupperware", "Flash drive|USB", "Eraser", "Sharpie|Markers", "Deodorant", "Band-Aids", "Pads|Tampons", "Wipes", "Index cards|Flashcards"],
+      rare: ["Blue book|Blue books", "Crumbs", "Old receipts|Receipts", "Parking ticket", "Mystery stain", "Stapler", "Ruler", "Scissors", "Protractor", "Lab goggles|Goggles", "Lab coat", "Clicker|iClicker", "Football tickets|Tickets", "Rain jacket|Poncho", "Hat|Beanie", "Gloves", "Spare socks|Socks"],
+      krillion: ["Scantron|Scantrons#The fill-in-the-bubble answer sheet that big exams still run on."],
+    }),
+    q("Name a Pennsylvania county", {
+      plankton: ["Centre|Centre County", "Philadelphia|Philadelphia County|Philly", "Allegheny|Allegheny County", "Lancaster|Lancaster County", "Montgomery|Montgomery County", "Bucks|Bucks County"],
+      schooler: ["Chester|Chester County", "Delaware|Delaware County|Delco", "Berks|Berks County", "York|York County", "Dauphin|Dauphin County", "Cumberland|Cumberland County", "Erie|Erie County", "Lehigh|Lehigh County", "Northampton|Northampton County", "Luzerne|Luzerne County", "Lackawanna|Lackawanna County", "Westmoreland|Westmoreland County", "Washington|Washington County", "Beaver|Beaver County", "Butler|Butler County", "Blair|Blair County", "Huntingdon|Huntingdon County", "Clearfield|Clearfield County", "Clinton|Clinton County", "Mifflin|Mifflin County", "Lycoming|Lycoming County", "Adams|Adams County", "Franklin|Franklin County", "Lebanon|Lebanon County", "Schuylkill|Schuylkill County", "Monroe|Monroe County", "Cambria|Cambria County", "Indiana|Indiana County", "Union|Union County"],
+      rare: ["Armstrong|Armstrong County", "Bedford|Bedford County", "Bradford|Bradford County", "Carbon|Carbon County", "Clarion|Clarion County", "Columbia|Columbia County", "Crawford|Crawford County", "Elk|Elk County", "Fayette|Fayette County", "Fulton|Fulton County", "Greene|Greene County", "Jefferson|Jefferson County", "Juniata|Juniata County", "Lawrence|Lawrence County", "McKean|McKean County", "Mercer|Mercer County", "Montour|Montour County", "Northumberland|Northumberland County", "Perry|Perry County", "Pike|Pike County", "Potter|Potter County", "Snyder|Snyder County", "Somerset|Somerset County", "Susquehanna|Susquehanna County", "Tioga|Tioga County", "Venango|Venango County", "Warren|Warren County", "Wayne|Wayne County", "Wyoming|Wyoming County"],
+      deepcut: ["Forest|Forest County", "Sullivan|Sullivan County"],
+      krillion: ["Cameron|Cameron County#Pennsylvania's least populous county, with fewer than 5,000 people."],
+    }),
+    q("Name a Big Ten college town", {
+      plankton: ["State College|University Park|Happy Valley", "Columbus", "Ann Arbor", "Madison"],
+      schooler: ["East Lansing", "Iowa City", "Lincoln", "Minneapolis|Twin Cities", "Bloomington", "West Lafayette", "Evanston", "College Park", "Champaign|Champaign-Urbana", "Eugene", "Seattle", "Los Angeles|LA", "New Brunswick"],
+      rare: ["Urbana", "St. Paul|Saint Paul", "Westwood"],
+      deepcut: ["Piscataway"],
+      krillion: ["Chicago#The University of Chicago was a founding Big Ten member and left in 1946."],
+    }),
+  ),
 ];
 
 // Expand the compact format into { id, text, answers: [{answer, tier, aliases, quip}] }.
