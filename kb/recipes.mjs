@@ -23,6 +23,13 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 16
+  'Name a movie filmed in Pennsylvania': [
+    { type: 'wikidata', max: 2000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P915 ?loc. ?x wdt:P31 wd:Q11424.` },
+  ],
+  'Name a famous university': [
+    { type: 'wikidata', max: 2500, where: `?x wdt:P31 ?k. ?k rdfs:label ?kl. VALUES ?kl { "university"@en "public university"@en "private university"@en "research university"@en "public research university"@en "land-grant university"@en "collegiate university"@en "liberal arts college"@en "technical university"@en "private not-for-profit educational institution"@en } ?x wikibase:sitelinks ?sl. FILTER(?sl >= 20)` },
+  ],
   // Day 14
   'Name a famous person from Pennsylvania': [
     { type: 'wikidata', person: true, max: 3000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P19 ?loc. ?x wdt:P31 wd:Q5. ?x wikibase:sitelinks ?sl. FILTER(?sl >= 12)` },

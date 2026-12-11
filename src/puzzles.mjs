@@ -771,6 +771,50 @@ export const DAYS = [
       krillion: ["Chicago#The University of Chicago was a founding Big Ten member and left in 1946."],
     }),
   ),
+  // Day 16 (Dec 13). Approved by the owner. The Alma Mater prompt replaces "building named after a person", which repeated Day 1.
+  day(
+    q("Name a breakfast spot in State College", {
+      plankton: ["The Waffle Shop|Waffle Shop|Original Waffle Shop", "The Corner Room|Corner Room", "Ye Olde College Diner|The Diner|College Diner"],
+      schooler: ["Irving's|Irvings|Irving's Bagels", "Sowers Harvest Cafe|Sowers Harvest|Sowers", "Nittany Lion Inn|The Inn", "Eat'n Park|Eat n Park|Eatn Park", "McDonald's|McDonalds", "Dunkin'|Dunkin|Dunkin Donuts", "Starbucks", "Panera|Panera Bread", "Sheetz", "Dining hall|Commons", "The Penn Stater|Penn Stater", "Elixr Coffee|Elixr", "Saint's Café|Saints Cafe|Saint's Cafe"],
+      rare: ["Zola Kitchen|Zola"],
+      krillion: ["Breakfast on Boal#It's in Boalsburg, a few miles east of State College."],
+    }),
+    q("Name a word from the Penn State Alma Mater", {
+      plankton: ["State|Old State|Dear old State", "Glory", "Dear", "Old", "For", "The", "And", "Of", "Our", "With", "We"],
+      schooler: ["Raise|Raise the song", "Song", "Love", "Loyalty", "Founders", "Great", "Strong", "Future", "Sing", "Mother", "Thee", "Thy", "Thou", "Name", "Fame", "Heart", "Free", "Bright", "Hopes", "Shame", "Gate", "Fate", "Her", "That", "All", "When", "May", "Us", "Ours", "Lives", "Wait", "Rest"],
+      rare: ["Childhood's|Childhood", "Mold|Mould", "Swell", "Didst", "Hands", "Act", "Stood", "Bring", "Loves", "One", "In", "To", "At", "No", "But", "O"],
+      krillion: ["Shapeless#From the third verse: \"shapeless in the hands of fate.\""],
+    }),
+    q("Name something you'd see in State College on a football Saturday", {
+      plankton: ["Tailgates|Tailgating|Tailgate", "Traffic", "Fans|Crowds|People", "Beaver Stadium|The stadium"],
+      schooler: ["RVs|RV|Campers", "Parking lots|Parking", "Grills|Grilling", "Cornhole", "Beer|Drinking", "Flags|Penn State flags", "Blue and white|Penn State gear|Jerseys", "Students", "Alumni", "Police|Cops|State troopers", "Road closures", "Buses|Shuttles|CATA", "Tents|Canopies", "Music|Speakers", "Blue Band", "Nittany Lion|Mascot", "Packed bars|Bars", "College Avenue|College Ave|Downtown", "Lines at the Creamery|Creamery", "Lines at the bookstore|Bookstore", "Face paint", "Flyover|Jets", "Ticket sellers|Scalpers|Tickets", "Porta-potties|Porta potties", "Pizza", "Hot dogs|Burgers", "Visiting fans|Opposing fans", "White Out|Everyone in white", "Hotels sold out|No hotel rooms", "Kids", "Dogs", "Golf carts", "Trash|Litter", "Chants|We Are chant", "Football players|The team", "TV trucks|ESPN|College GameDay|GameDay"],
+      rare: ["Bar crawl", "Pep rally", "Fireworks", "Ponchos|Rain gear", "Hand warmers|Blankets", "Lines at the Diner", "Free T-shirts", "Recruits", "Sold-out stores", "Sunday traffic|Traffic leaving"],
+      krillion: ["Banner planes|Planes towing banners|Banner plane#Small planes towing ads circle the tailgate lots before kickoff."],
+    }),
+    q("Name something you'd see at a Penn State hockey game", {
+      plankton: ["Ice|Rink", "Pucks|Puck", "Goalie|Goalies", "Fans|Crowd", "Pegula Ice Arena|Pegula"],
+      schooler: ["Roar Zone|Student section", "Zamboni|Ice resurfacer", "Hockey sticks|Sticks", "Skates|Skating", "Nets|Goal|Goals", "Penalty box|Sin bin", "Power play", "Fights|Fight|Fighting", "Glass", "Referees|Refs|Linesmen", "Faceoff|Face-off|Puck drop", "Checks|Body checks|Hits", "Goal horn|Horn", "Scoreboard|Jumbotron|Video board", "Hat trick|Hats on the ice", "Penalties|Penalty", "Signs|Posters", "Chants|Hockey Valley chant", "Seven Nation Army", "We Are chant|We Are", "Line changes", "Helmets", "Pads", "Jerseys", "Overtime|Shootout", "Gavin McKenna|McKenna", "Guy Gadowsky|Gadowsky", "Nittany Lion|Mascot", "Pep band|Band", "Hot chocolate", "Line outside|Waiting in line", "Blue and white", "Benches|Bench", "Opponents|Visiting team|Michigan|Ohio State|Minnesota|Wisconsin|Notre Dame|Michigan State"],
+      rare: ["You suck chant|Chanting at the goalie", "Wear White game|White out", "Cowbell", "Road trip", "Icing", "Offsides|Offside", "Empty net", "Teddy bear toss|Teddy bears", "Mouthguards", "Blood", "Broken stick"],
+      krillion: ["Cowbell Guy#A Pegula regular known for one thing: the cowbell."],
+    }),
+    q("Name a reason to skip class", {
+      plankton: ["Sick|Being sick|Illness|Flu|Cold", "Overslept|Sleep|Sleeping in|Slept through alarm|Tired", "Hungover|Hangover", "Lazy|Laziness|Don't feel like it"],
+      schooler: ["Bad weather|Snow|Rain|Too cold|Snowstorm", "Football game|Gameday|Game day", "No attendance|Attendance isn't taken|Attendance not taken", "Recorded lectures|Lecture is recorded|Recordings", "Family emergency|Emergency", "Doctor's appointment|Appointment|Dentist", "Job interview|Interview", "Studying for another exam|Studying|Another exam", "Mental health day", "8 a.m. class|8am|Too early", "Traveling home|Flight home|Going home|Break", "Birthday", "Concert", "Work|Work shift|Job", "Boring|Boring class|Boring professor", "Professor just reads the slides|Slides are online|Slides posted", "Nap", "Netflix|TV|Video games", "THON", "State Patty's Day|State Patty's", "Too nice out|Nice weather", "Car trouble|Missed the bus|Bus late", "Friday|It's Friday", "Club event|Club meeting", "Funeral", "Wedding", "Homework|Finish an assignment|Assignment due", "Already know the material|Easy class", "Lost track of time|Forgot", "Visiting friends|Friends visiting", "Parents visiting", "Party|Partying"],
+      rare: ["Jury duty", "Religious holiday", "Car accident", "Power outage", "Wi-Fi down|Internet out", "Haircut", "Laundry", "Spring fever", "Hockey game|Wrestling meet", "Arts Fest", "Ice cream at the Creamery|Creamery", "Breakup|Heartbreak", "Ate bad dining hall food|Food poisoning"],
+      krillion: ["Senioritis#Diagnosed every spring, usually by the patient."],
+    }),
+    q("Name a movie filmed in Pennsylvania", {
+      plankton: ["Rocky", "Creed", "The Silence of the Lambs|Silence of the Lambs", "The Sixth Sense|Sixth Sense", "Philadelphia", "Silver Linings Playbook"],
+      schooler: ["Rocky II", "Rocky III", "Rocky IV", "Rocky V", "Rocky Balboa", "Creed II", "The Perks of Being a Wallflower|Perks of Being a Wallflower", "The Dark Knight Rises|Dark Knight Rises", "Jack Reacher", "Unstoppable", "Fences", "Night of the Living Dead", "Dawn of the Dead", "Witness", "National Treasure", "Trading Places", "12 Monkeys|Twelve Monkeys", "Unbreakable", "Split", "Glass", "Signs", "The Village", "Invincible", "The Deer Hunter|Deer Hunter", "Flashdance", "Wonder Boys", "Slap Shot", "All the Right Moves", "Adventureland", "Love & Other Drugs|Love and Other Drugs", "Out of the Furnace", "Concussion", "A Beautiful Day in the Neighborhood", "Ma Rainey's Black Bottom", "Me and Earl and the Dying Girl", "Blow Out", "Sudden Death", "Inspector Gadget", "The Mothman Prophecies|Mothman Prophecies", "Promised Land", "Abduction", "Striking Distance"],
+      krillion: ["The Blob#Its monster oozes out of the Colonial Theatre in Phoenixville, which still holds a yearly Blobfest."],
+    }),
+    q("Name a famous university", {
+      plankton: ["Harvard|Harvard University", "Yale|Yale University", "Stanford|Stanford University", "MIT|Massachusetts Institute of Technology", "Penn State|Pennsylvania State University|PSU", "Princeton|Princeton University", "Oxford|University of Oxford|Oxford University", "Cambridge|University of Cambridge|Cambridge University"],
+      schooler: ["Columbia|Columbia University", "Penn|UPenn|University of Pennsylvania", "Cornell|Cornell University", "Brown|Brown University", "Dartmouth|Dartmouth College", "Duke|Duke University", "Northwestern|Northwestern University", "University of Chicago|UChicago", "Johns Hopkins|Johns Hopkins University|JHU", "Caltech|California Institute of Technology", "Berkeley|UC Berkeley|University of California, Berkeley|Cal", "UCLA", "USC|University of Southern California", "Michigan|University of Michigan|UMich", "Ohio State|Ohio State University|OSU", "NYU|New York University", "Georgetown|Georgetown University", "Notre Dame|University of Notre Dame", "Carnegie Mellon|CMU|Carnegie Mellon University", "Pitt|University of Pittsburgh", "Temple|Temple University", "Vanderbilt|Vanderbilt University", "Rice|Rice University", "Emory|Emory University", "Boston University|BU", "Boston College|BC", "Georgia Tech|Georgia Institute of Technology", "University of Texas|UT Austin|Texas", "Alabama|University of Alabama", "University of Florida|UF|Florida", "Wisconsin|University of Wisconsin", "University of Virginia|UVA|Virginia", "UNC|University of North Carolina|North Carolina", "Purdue|Purdue University", "Illinois|University of Illinois", "Rutgers|Rutgers University", "Syracuse|Syracuse University", "Villanova|Villanova University", "Howard|Howard University", "West Point|United States Military Academy|Army", "Naval Academy|United States Naval Academy|Navy"],
+      rare: ["Sorbonne|University of Paris", "University of Tokyo|Todai", "Tsinghua|Tsinghua University", "Peking University", "McGill|McGill University", "University of Toronto|U of T", "Trinity College Dublin", "St Andrews|University of St Andrews", "University of Edinburgh|Edinburgh", "Imperial College London|Imperial College", "London School of Economics|LSE", "ETH Zurich|ETH", "Heidelberg University|Heidelberg", "University of Bologna|Bologna", "University of Salamanca|Salamanca", "Al-Azhar University|Al-Azhar"],
+      krillion: ["University of al-Qarawiyyin|Al-Qarawiyyin|Al Quaraouiyine#Founded in Fez, Morocco, in 859, it's often called the oldest university still running."],
+    }),
+  ),
 ];
 
 // Expand the compact format into { id, text, answers: [{answer, tier, aliases, quip}] }.
