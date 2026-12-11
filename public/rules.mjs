@@ -29,6 +29,10 @@ export const STOPS = [
 export const stopFor = steps => [...STOPS].reverse().find(s => steps >= s.at) || STOPS[0];
 export const ROUND_MS = 25000;
 export const PREVIEW_MS = 3000;
+// When an answer check takes longer than this, the round clock stops until the check finishes.
+export const CHECK_PAUSE_MS = 2000;
+// The most time one check can hand back (the client gives up on a request after 15 s).
+export const MAX_CHECK_CREDIT_MS = 15000;
 export const ROUNDS = 7;
 export const bandFor = score => [...BANDS].reverse().find(b => score >= b.min) || BANDS[0];
 export const normalize = value => String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');

@@ -257,3 +257,28 @@ test('the thank-you announcement only exists when switched on',()=>{
   const page=homePage({ANNOUNCEMENT:'on',SITE_URL:'https://example.test',SHARE_URL:'https://nittillion.com'});
   assert.match(page,/id="announce-dialog"/);assert.match(page,/value="https:\/\/nittillion.com"/);assert.match(page,/A QUICK THANK YOU/);assert.match(page,/send it to your friends/);
 });
+
+test('a slow answer check pauses the round clock and never makes an on-time answer late',async()=>{
+  const { clearCache } = await import('../src/answer-store.mjs');clearCache();
+  let reply=null,delay=0;
+  const fake={beta:{messages:{parse:async()=>{await new Promise(r=>setTimeout(r,delay));return{stop_reason:'end_turn',parsed_output:reply}}}}};
+  const a=service();a.env.ANTHROPIC_CLIENT=fake;a.env.CHECK_PAUSE_MS='50';
+  const{body:game}=await a.call('/api/start',{});
+  const start=async()=>(await a.env.DB.prepare('SELECT round_start FROM runs WHERE id=?').bind(game.runId).first()).round_start;
+  await a.env.DB.prepare('UPDATE runs SET round_start=? WHERE id=?').bind(Date.now()-10000,game.runId).run();
+  // A quick "no": the clock keeps running, nothing is handed back.
+  reply={is_valid:false,canonical_name:'',rarity_score:0,reason:'Not a match.'};
+  const before=await start();
+  let r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'quick wrong guess'});
+  assert.equal(r.body.rejected,true);assert.equal(r.body.pausedMs,undefined);assert.equal(await start(),before);
+  // A slow "no": the time past the threshold is added back to the round.
+  delay=300;
+  r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'slow wrong guess'});
+  assert.equal(r.body.rejected,true);assert.ok(r.body.pausedMs>=200&&r.body.pausedMs<1000,`paused ${r.body.pausedMs}`);
+  assert.equal(await start(),before+r.body.pausedMs);assert.equal(r.body.state.roundStart,before+r.body.pausedMs);
+  // An answer sent with 100 ms left still counts when the check finishes after the buzzer.
+  await a.env.DB.prepare('UPDATE runs SET round_start=? WHERE id=?').bind(Date.now()-25000+100,game.runId).run();
+  reply={is_valid:true,canonical_name:'Slow Valid Answer',rarity_score:40,reason:'Correct.'};
+  r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'slow valid answer'});
+  assert.equal(r.body.result.answer,'Slow Valid Answer');assert.ok(r.body.result.score>0);
+});

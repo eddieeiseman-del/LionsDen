@@ -265,3 +265,6 @@ h1,h2,h3,.hero-word,.eyebrow,.landing .eyebrow,.prompt-card h2,.result-score str
 .announce-link button,.announce-share{font:inherit;font-weight:700;font-size:17px;letter-spacing:.06em;padding:10px 16px;border-radius:10px;border:0;background:#ffffff;color:#0b2150;cursor:pointer;white-space:nowrap}
 .announce-share{width:100%;margin:0 0 14px;background:#9fc4f0}
 .announce-sign{font-size:15px;color:var(--muted);margin:6px 0 0}
+
+/* The round clock is stopped while a slow answer check finishes. */
+body.clock-paused .timer{opacity:.6}body.clock-paused .timer:after,body.clock-paused .danger-glow{animation-play-state:paused}body.clock-paused .time-bar{transition:none}

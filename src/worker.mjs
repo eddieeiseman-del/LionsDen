@@ -1,7 +1,7 @@
 import { SITE } from './config.mjs';
 import { homePage, infoPage } from './html.mjs';
 import { loadBank, currentBank, bankVersion, bankStatus } from './bank.mjs';
-import { TIERS, normalize, looseKey, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, stopFor } from '../public/rules.mjs';
+import { TIERS, normalize, looseKey, matchAnswer, etDate, resetAt, ROUND_MS, PREVIEW_MS, CHECK_PAUSE_MS, MAX_CHECK_CREDIT_MS, stopFor } from '../public/rules.mjs';
 import { questionKey, answerKey, storedAnswers, mergeAnswers, exactLookup, recordHit, saveVerified, cachedRejection, cacheRejection, tierForRarity, forget, storeMatch, knowledgeSample } from './answer-store.mjs';
 import { validateAnswer, validatorEnabled } from './validator.mjs';
 
@@ -167,6 +167,8 @@ async function api(request, env, url, ctx) {
     return json(await state(env, await ownRun(env,run.id,player)));
   }
   if (path === '/api/answer') {
+    // Timing is judged from when the answer arrived, never from when a slow check finished.
+    const arrived = Date.now();
     const run = await ownRun(env,data.runId,player);
     if (!run) return fail('Walk not found.',404);
     if (run.paused_at) return fail('Close the menu to resume your walk.',409);
@@ -174,10 +176,10 @@ async function api(request, env, url, ctx) {
     if (Date.now() < run.round_start && env.LOCAL_DEVELOPMENT !== 'true') return fail('The answer window has not opened yet.',409);
     const puzzle = puzzleFor(run.date), prompt = puzzle.prompts[run.next_round];
     const raw = typeof data.answer === 'string' ? data.answer.trim().slice(0,256) : '';
-    const late = Date.now() > run.round_start + ROUND_MS;
+    const late = arrived > run.round_start + ROUND_MS;
     // A small network grace period applies only to the client's timed submission.
     // A late manual request cannot revive an expired answer window.
-    const timely = !late || (data.timeout === true && Date.now() <= run.round_start + ROUND_MS + 1500);
+    const timely = !late || (data.timeout === true && arrived <= run.round_start + ROUND_MS + 1500);
     const qKey = questionKey(prompt.text), answers = mergeAnswers(prompt.answers, await storedAnswers(env, qKey));
     let match = raw && timely ? matchAnswer(raw, answers) : null;
     // Then the full answer store (knowledge base included), then, last, a live model check.
@@ -185,8 +187,8 @@ async function api(request, env, url, ctx) {
     if (!match && raw && timely) match = await resolveUnlisted(env, run, prompt, qKey, answers, raw);
     // Answers nobody could confirm are kept so the bank can grow from what players really type.
     if (!match && raw && timely) await env.DB.prepare('INSERT INTO misses(date,prompt,raw,player,created_at) VALUES(?,?,?,?,?)').bind(run.date, prompt.text, raw.slice(0, 120), player || null, Date.now()).run().catch(e => console.error('miss log failed:', e.message));
-    if (!match && raw && !late && !data.timeout) return json({ rejected: true, message: `“${raw}”: not on our list. try again` });
-    if (match?.correction && data.confirm !== true && !late && !data.timeout && data.previewCorrection !== false) return json({ correction: match.answer, original: raw });
+    if (!match && raw && !late && !data.timeout) return json({ rejected: true, message: `“${raw}”: not on our list. try again`, ...await giveBackSlowCheck(env, run, player, arrived) });
+    if (match?.correction && data.confirm !== true && !late && !data.timeout && data.previewCorrection !== false) return json({ correction: match.answer, original: raw, ...await giveBackSlowCheck(env, run, player, arrived) });
     const result = { round: run.next_round, rawAnswer: raw || null, answer: match?.answer || null, tier: match?.tier || null, score: match ? TIERS[match.tier].score : 0, quip: match?.quip || (match?.verified ? 'Not on our list yet, but it checks out. Added!' : null), promptText: prompt.text, ...(match?.verified ? { verified: true } : {}) };
     const now = Date.now();
     await env.DB.batch([
@@ -232,6 +234,18 @@ async function embedded(path) {
   if (!file) return new Response('Not found', { status: 404 });
   return new Response(Uint8Array.from(atob(file[1]), c => c.charCodeAt(0)), { headers: { 'Content-Type': file[0] } });
 }
+/**
+ * The round clock stops while a slow answer check runs: any time past CHECK_PAUSE_MS is added
+ * back to the round, so a long lookup that ends in "not on our list" doesn't eat the player's
+ * time. Returns the fresh state so the client can show the restored clock.
+ */
+async function giveBackSlowCheck(env, run, player, arrived) {
+  const credit = Math.min(MAX_CHECK_CREDIT_MS, Date.now() - arrived - limitOf(env.CHECK_PAUSE_MS, CHECK_PAUSE_MS));
+  if (credit <= 0) return {};
+  await env.DB.prepare('UPDATE runs SET round_start=round_start+? WHERE id=? AND next_round=? AND round_start IS NOT NULL AND completed=0').bind(credit, run.id, run.next_round).run();
+  return { pausedMs: credit, state: await state(env, await ownRun(env, run.id, player)) };
+}
+
 const later = (ctx, promise) => ctx?.waitUntil ? ctx.waitUntil(promise) : promise;
 const limitOf = (value, fallback) => { const n = parseInt(value, 10); return n >= 0 ? n : fallback; };
 
