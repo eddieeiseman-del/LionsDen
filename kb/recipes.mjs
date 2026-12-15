@@ -23,6 +23,13 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 20
+  'Name an amusement park or water park in Pennsylvania': [
+    { type: 'wikidata', max: 300, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. VALUES ?k { wd:Q194195 wd:Q740326 } ?x wdt:P31 ?k.`, exclude: ['Shocktoberfest', 'Central Park'] },
+  ],
+  'Name a Big Ten athlete (any sport, any era)': [
+    { type: 'wikidata', person: true, max: 6000, where: '?x wdt:P54 ?team. ?team wdt:P118 ?conf. ?conf rdfs:label "Big Ten Conference"@en.' },
+  ],
   // Day 19
   'Name a river or creek in Pennsylvania': [
     { type: 'wikidata', max: 1500, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. VALUES ?k { wd:Q4022 wd:Q47521 } ?x wdt:P31 ?k.`, keepIf: '(River|Creek|Run|Brook|Branch|Fork|Kill)\\b' },
