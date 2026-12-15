@@ -23,6 +23,11 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 17
+  'Name a word starting with "Nit"': [{ type: 'prefix', prefix: 'nit' }],
+  'Name a TV show set in Pennsylvania': [
+    { type: 'wikidata', max: 400, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P840 ?loc. ?x wdt:P31/wdt:P279* wd:Q5398426.`, exclude: ['Justified', 'Recess', 'Adventure Time', 'Heartland', 'The Heartland Series', 'Appalachia: A History of Mountains and People', 'Hatfields & McCoys', 'Christy', 'Off Limits', 'Celebrate the Season Parade', 'KDKA Sports Showdown', 'Chiller Theatre', 'Studio Wrestling', 'Sirens', 'Smith', 'The High Life', 'Rollergirls', 'Flesh and Bone'] },
+  ],
   // Day 16
   'Name a movie filmed in Pennsylvania': [
     { type: 'wikidata', max: 2000, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P915 ?loc. ?x wdt:P31 wd:Q11424.`, exclude: ['The Avengers', 'Independence Day', 'Pretty Woman', 'A.I. Artificial Intelligence', 'Zack and Miri Make a Porno'] },
