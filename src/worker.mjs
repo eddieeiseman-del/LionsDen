@@ -14,15 +14,47 @@ function headers(response, additional = {}) {
   for (const [k, v] of Object.entries({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'X-Frame-Options': 'SAMEORIGIN', ...additional })) h.set(k, v);
   return new Response(response.body, { status: response.status, headers: h });
 }
-// Day N of the rotation is bank[(N-1) % length]; the bank is the answer sheet when one is set (src/bank.mjs).
+// Day numbers count calendar days from launch. Which bank day a date plays is locked in the
+// schedule table the first time that date is played (src: loadSchedule), so adding days to the
+// bank never changes today's puzzle or past days, and new days play next. Dates with no entry
+// (tests, a missing table) fall back to bank[(N-1) % length].
 export function dayNumberFor(date, launch = SITE.launchDate) {
   return Math.max(1, Math.round((Date.parse(date) - Date.parse(launch)) / 86400000) + 1);
 }
+const schedules = new WeakMap();
+let activeSchedule = new Map();
+/** Loads the schedule (cached 5 minutes) and assigns today's bank day if it has none yet. */
+export async function loadSchedule(env, today) {
+  const db = env.DB; let entry = schedules.get(db);
+  if (!entry || Date.now() - entry.at > 300000 || !entry.map.has(today)) {
+    try {
+      const rows = (await db.prepare('SELECT date, day FROM schedule').all()).results;
+      entry = { at: Date.now(), map: new Map(rows.map(r => [r.date, r.day])) };
+      if (!entry.map.has(today)) {
+        await db.prepare('INSERT OR IGNORE INTO schedule(date, day, created_at) VALUES(?,?,?)').bind(today, nextBankDay(entry.map, currentBank().length), Date.now()).run();
+        const row = await db.prepare('SELECT day FROM schedule WHERE date=?').bind(today).first();
+        if (row) entry.map.set(today, row.day);
+      }
+      schedules.set(db, entry);
+    } catch (e) { console.error('schedule unavailable:', e.message); entry ||= { at: Date.now(), map: new Map() }; }
+  }
+  activeSchedule = entry.map;
+}
+/** The first bank day that has never played; once all have, the one played longest ago. */
+export function nextBankDay(map, length) {
+  const last = new Map();
+  for (const [date, day] of map) if (!last.has(day) || date > last.get(day)) last.set(day, date);
+  for (let d = 1; d <= length; d++) if (!last.has(d)) return d;
+  let best = 1;
+  for (let d = 2; d <= length; d++) if (last.get(d) < last.get(best)) best = d;
+  return best;
+}
 export function puzzleFor(date) {
-  const key = `${bankVersion()}|${date}`;
+  const bank = currentBank(), dayNumber = dayNumberFor(date), day = activeSchedule.get(date) ?? dayNumber;
+  const key = `${bankVersion()}|${date}|${day}`;
   if (cache.has(key)) return cache.get(key);
-  const bank = currentBank(), dayNumber = dayNumberFor(date), prompts = bank[(dayNumber - 1) % bank.length];
-  const puzzle = { date, dayNumber, source: SITE.name, prompts };
+  const prompts = bank[(day - 1) % bank.length];
+  const puzzle = { date, dayNumber, bankDay: ((day - 1) % bank.length) + 1, source: SITE.name, prompts };
   cache.set(key, puzzle);
   if (cache.size > 64) cache.delete(cache.keys().next().value);
   return puzzle;
@@ -104,6 +136,7 @@ async function answerShare(env, date, round, answer) {
 async function api(request, env, url, ctx) {
   await loadBank(env, ctx);
   const date = etDate(), path = url.pathname, player = playerId(request);
+  await loadSchedule(env, date);
   if (request.method === 'GET' && path === '/api/today') return json(promptDTO(puzzleFor(date)));
   if (request.method === 'GET' && path === '/api/health') return json({ ok: true, name: SITE.name, database: !!(await env.DB.prepare('SELECT 1 AS ok').first()), bank: bankStatus() });
   if (request.method === 'GET' && path === '/api/state') {

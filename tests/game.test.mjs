@@ -18,6 +18,7 @@ function database(){
   db.exec(readFileSync(new URL('../migrations/0006_knowledge_base.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0007_linked_questions.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0008_read_efficiency.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0009_schedule.sql',import.meta.url),'utf8'));
   const prepare=sql=>({
     bind(...args){
       const s=db.prepare(sql);
@@ -281,4 +282,21 @@ test('a slow answer check pauses the round clock and never makes an on-time answ
   reply={is_valid:true,canonical_name:'Slow Valid Answer',rarity_score:40,reason:'Correct.'};
   r=await a.call('/api/answer',{runId:game.runId,round:0,answer:'slow valid answer'});
   assert.equal(r.body.result.answer,'Slow Valid Answer');assert.ok(r.body.result.score>0);
+});
+
+test('the schedule locks each date and plays new bank days next',async()=>{
+  const { nextBankDay } = await import('../src/worker.mjs');
+  const played=new Map([['2026-11-28',1],['2026-11-29',2],['2026-11-30',3],['2026-12-01',1]]);
+  assert.equal(nextBankDay(played,5),4,'an unplayed day comes first');
+  assert.equal(nextBankDay(played,3),2,'then the day played longest ago');
+  played.set('2026-12-02',2);assert.equal(nextBankDay(played,3),3);
+  // Today is assigned once and stays put even after the bank grows.
+  const a=service();
+  const {body:t1}=await a.call('/api/today');
+  const row=await a.env.DB.prepare('SELECT day FROM schedule WHERE date=?').bind(t1.date).first();
+  assert.ok(row?.day>=1);
+  await a.env.DB.prepare('UPDATE schedule SET created_at=1 WHERE date=?').bind(t1.date).run();
+  const {body:t2}=await a.call('/api/today');
+  assert.deepEqual(t2.prompts.map(p=>p.id),t1.prompts.map(p=>p.id));
+  assert.equal((await a.env.DB.prepare("SELECT day FROM schedule WHERE date='2026-12-14'").first()).day,1,'what already played is seeded');
 });

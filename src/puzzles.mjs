@@ -815,6 +815,51 @@ export const DAYS = [
       krillion: ["University of al-Qarawiyyin|Al-Qarawiyyin|Al Quaraouiyine#Founded in Fez, Morocco, in 859, it's often called the oldest university still running."],
     }),
   ),
+  // Day 17 (plays next after Dec 14). Approved by the owner.
+  day(
+    q("Name a place to watch a Penn State game besides Beaver Stadium", {
+      plankton: ["Home|My house|Couch|Living room", "A bar|Bar|Sports bar|Bars", "Dorm|Dorm room|Dorm lounge", "Apartment|My apartment"],
+      schooler: ["Friend's house|Friend's apartment|Friends house", "Frat house|Fraternity|Frat", "Champs|Champs Sports Grill", "Café 210 West|Cafe 210|210", "Bar Bleu", "Doggie's Pub|Doggies", "Local Whiskey", "The Shandygaff|Shandygaff|Gaff", "Mad Mex", "Happy Valley Brewing", "Otto's|Ottos", "Allen Street Grill", "Buffalo Wild Wings|BWW|B-Dubs", "Tailgate|Tailgate TV|Parking lot", "Watch party|Alumni watch party|Alumni chapter", "The HUB|HUB", "Restaurant", "Phone|Streaming|On my phone", "Parents' house|Back home|Hometown", "Away game|Road game|Other team's stadium|Road trip", "Bowl game", "Hotel|Hotel bar", "Nittany Lion Inn", "Car|Car radio|Radio", "TV|Big Ten Network|BTN|Fox|CBS|NBC|Peacock", "Work"],
+      rare: ["American Legion|Legion", "VFW|Fire hall", "Airport", "Movie theater", "Airplane|On a plane", "Library", "Gym", "Church", "Grandma's house|Grandparents"],
+      krillion: ["Kildare's|Kildares|Kildare's Irish Pub#An Irish pub on East College Avenue that fills up on game days."],
+    }),
+    q("Name a piece of Penn State slang", {
+      plankton: ["We Are|We Are Penn State", "Happy Valley", "THON", "Downtown"],
+      schooler: ["FTK|For The Kids", "The HUB|HUB", "The BJC|BJC", "Rec Hall", "The IM Building|IM Building|The IM", "The Creamery|Creamery", "The Diner", "Grilled stickies|Stickies", "Old Main Lawn", "Penn Stater", "Townie|Townies", "Linebacker U", "State Patty's|State Patty's Day", "East Halls|East", "Pollock", "South Halls|South", "North Halls|North", "West Halls|West", "Redifer|Redi", "Findlay", "Ag Hill", "LionCash", "Late drop", "Gen Ed|Gen Eds", "UP|University Park", "Main campus", "2+2|Two plus two", "Commonwealth campus|Branch campus", "Change of campus", "World Campus", "LionPATH", "Canvas", "id+|id+ card", "JoePa", "The Shrine|Lion Shrine", "The Wall", "S-Zone|Student section", "Nittanyville", "Hockey Valley", "Roar Zone", "Canning", "Final Four", "Line dance", "Moraler|Moralers|Moraling", "White Out", "Blue Band", "Nittany", "PSU", "Hub Lawn|HUB Lawn", "Beaver Ave|Beaver", "College Ave", "Pattee", "The Phyrst|Phyrst", "Skeller|The Skeller"],
+      rare: ["Corner Room|C-Room", "Lion Ambassadors", "Penn State Forever", "Dancer|THON dancer", "Rookie|First-year|Freshman", "Legacy", "Football Saturday|Gameday", "Mount Nittany|Mt Nittany", "Mount Nittany Lion|The Lion", "Bracket|THON bracket"],
+      krillion: ["Beaver Canyon#The wall of tall apartment buildings lining Beaver Avenue downtown."],
+    }),
+    q("Name something you'd see at the Penn State Arboretum", {
+      plankton: ["Flowers|Flower", "Trees|Tree", "Gardens|Garden", "Plants|Plant"],
+      schooler: ["H.O. Smith Botanic Gardens|Botanic Gardens|Botanical garden", "Overlook Pavilion|Pavilion", "Fountain|Fountains", "Pollinator garden|Pollinator and Bird Garden", "Bees|Bee", "Butterflies|Butterfly", "Birds|Bird", "Benches|Bench", "Paths|Walking paths|Trails", "Grass|Lawn", "Event Lawn", "Students|People", "Studying|People studying", "Photographers|Photos|Pictures", "Graduation photos|Grads", "Weddings|Wedding photos", "Families|Kids", "Dogs|Dog walkers", "Squirrels", "Rabbits|Bunnies", "Deer", "Picnics|Picnic", "Hammocks", "Roses|Rose garden", "Tulips", "Sunflowers", "Water|Pond", "Stone walls|Rock walls", "Sculptures|Statues", "Signs|Plant labels", "Fall leaves|Leaves", "Snow", "Sunset", "Runners|Joggers", "Couples|Dates", "Strawberry Fields", "Wildflowers", "Native plants", "Herbs"],
+      rare: ["Hartley Wood", "Arbor|Arbors", "Greenhouse", "Bird feeders", "Frogs", "Dragonflies", "Gazebo", "Lotus|Water lilies", "Chipmunks", "Hummingbirds", "Yoga|People doing yoga", "Engagement photos|Proposals", "Field trip|School groups"],
+      krillion: ["Childhood's Gate|Children's Garden|Childhoods Gate#The children's garden is named for a line in the Penn State Alma Mater."],
+    }),
+    q('Name a word starting with "Nit"', {
+      plankton: ["Nitrogen", "Nittany", "Nitpick|Nitpicking|Nitpicky", "Nitwit", "Nitro"],
+      schooler: ["Nitrate|Nitrates", "Nitrite|Nitrites", "Nitroglycerin|Nitroglycerine", "Nitrous|Nitrous oxide", "Nitric|Nitric acid|Nitric oxide", "Nitty-gritty|Nitty gritty", "Nit|Nits", "Nitpicker", "Nitrile|Nitrile gloves", "Nitty", "Nitrogenous", "Nitro cold brew|Nitro coffee", "Nitrox"],
+      rare: ["Nitrocellulose", "Nitride", "Nitrify|Nitrification|Nitrifying", "Nitre|Niter", "Nitrobenzene", "Nitromethane", "Nitrogenase", "Nitroso", "Nitrosamine|Nitrosamines", "Nitrofurantoin", "Nitrile rubber", "Nitazoxanide"],
+      deepcut: ["Nitid", "Nitrolic"],
+      krillion: ["Nitinol#A nickel-titanium wire that 'remembers' its shape and springs back when warmed."],
+    }),
+    q("Name something you'd see at a college party", {
+      plankton: ["Red Solo cups|Solo cups|Red cups|Cups", "Beer", "Beer pong|Pong", "Music|Speakers|Speaker"],
+      schooler: ["DJ", "Dancing", "Crowd|People|Too many people", "Lights|LED lights|Strobe lights", "Keg|Kegs", "Flip cup", "Shots", "White Claw|Seltzer|Hard seltzer", "Jungle juice", "Natty Light|Natural Light", "Busch Light", "Ping pong balls", "Cops|Police", "Noise complaint", "Pizza", "Sticky floor", "Frat brothers|Frat guys", "Sorority girls", "Line for the bathroom|Bathroom line", "Someone throwing up|Puke", "Costumes|Theme|Theme party", "Couches|Couch", "Cooler|Coolers", "Phones|Snapchat|Taking pictures|Photos", "Fog machine", "Basement", "Wristbands", "Bouncer|Door guy|List|Guest list", "Uber|Rides|Ride home", "Cornhole", "Drinking games", "Snacks|Chips", "Couples|Making out", "Trash|Empty cans", "Water|Water bottles", "Neighbors", "Karaoke", "Disco ball", "Speakers blasting|Loud music"],
+      rare: ["Fire alarm", "Broken furniture", "Lost phone", "Someone asleep|Passed out", "Card games|Kings|King's Cup", "Rage cage", "Quarters", "Hot tub", "Bonfire", "Porch|Front porch", "Glow sticks", "Mattress"],
+      krillion: ["Door pong table|Pong table made from a door|Door#Plenty of beer pong tables started life as somebody's door."],
+    }),
+    q("Name a TV show set in Pennsylvania", {
+      plankton: ["The Office|Office", "It's Always Sunny in Philadelphia|Always Sunny|It's Always Sunny|Sunny", "Abbott Elementary"],
+      schooler: ["Mare of Easttown", "Boy Meets World", "Cold Case", "The Goldbergs|Goldbergs", "The Pitt", "American Rust", "Servant", "Dope Thief", "Queer as Folk", "Thirtysomething|thirtysomething", "My So-Called Life", "Philly D.A.|Philly DA", "Hack", "Mister Rogers' Neighborhood|Mr Rogers Neighborhood|Mister Rogers"],
+      krillion: ["Banshee#Its fictional town of Banshee sits in Pennsylvania's Amish country."],
+    }),
+    q("Name a college rivalry game", {
+      plankton: ["Michigan vs Ohio State|Ohio State vs Michigan|The Game|Michigan Ohio State|Ohio State Michigan", "Army vs Navy|Army-Navy|Army Navy", "Iron Bowl|Alabama vs Auburn|Alabama Auburn", "Penn State vs Pitt|Pitt vs Penn State|Penn State Pitt"],
+      schooler: ["Penn State vs Ohio State|Ohio State vs Penn State|Penn State Ohio State", "Penn State vs Michigan|Michigan vs Penn State", "Land Grant Trophy|Penn State vs Michigan State|Michigan State vs Penn State", "Red River Rivalry|Red River Showdown|Texas vs Oklahoma|Texas OU|Texas Oklahoma", "Harvard vs Yale|Harvard-Yale|Harvard Yale", "Egg Bowl|Ole Miss vs Mississippi State", "Apple Cup|Washington vs Washington State", "Civil War|Oregon vs Oregon State", "Holy War|BYU vs Utah", "Backyard Brawl|Pitt vs West Virginia|Pitt WVU", "Duke vs North Carolina|Duke UNC|UNC Duke", "Florida vs Georgia|Georgia Florida|World's Largest Outdoor Cocktail Party", "Bedlam|Oklahoma vs Oklahoma State", "Lone Star Showdown|Texas vs Texas A&M", "Clean, Old-Fashioned Hate|Georgia vs Georgia Tech", "Palmetto Bowl|Clemson vs South Carolina", "Sunshine Showdown|Florida vs Florida State", "Notre Dame vs USC|USC vs Notre Dame", "Notre Dame vs Michigan", "Big Game|Stanford vs Cal", "Paul Bunyan Trophy|Michigan vs Michigan State", "Little Brown Jug|Michigan vs Minnesota", "Floyd of Rosedale|Iowa vs Minnesota", "Old Oaken Bucket|Indiana vs Purdue", "Paul Bunyan's Axe|Wisconsin vs Minnesota", "Cy-Hawk|Iowa vs Iowa State", "Border War|Kansas vs Missouri", "Commonwealth Cup|Virginia vs Virginia Tech", "UCLA vs USC|USC vs UCLA|Victory Bell", "Iron Skillet|SMU vs TCU", "Governor's Cup|Kentucky vs Louisville", "Alabama vs Tennessee|Third Saturday in October", "Auburn vs Georgia|Deep South's Oldest Rivalry", "Ohio State vs Michigan State", "Nebraska vs Oklahoma", "Miami vs Florida State", "Clemson vs Florida State"],
+      rare: ["Boston College vs Notre Dame", "Battle of I-75|Toledo vs Bowling Green", "Brawl of the Wild|Montana vs Montana State", "Magnolia Bowl|LSU vs Ole Miss", "Battle for the Golden Boot|Arkansas vs LSU", "Territorial Cup|Arizona vs Arizona State", "Bayou Classic|Grambling vs Southern", "Princeton vs Penn", "Villanova vs Penn|Big 5|Philadelphia Big 5", "Temple vs Villanova", "Iowa vs Nebraska|Heroes Game", "Indiana vs Kentucky"],
+      krillion: ["Lehigh vs Lafayette|Lehigh-Lafayette|Lafayette vs Lehigh|The Rivalry|Lehigh Lafayette#The most-played rivalry in college football, first played in 1884."],
+    }),
+  ),
 ];
 
 // Expand the compact format into { id, text, answers: [{answer, tier, aliases, quip}] }.
