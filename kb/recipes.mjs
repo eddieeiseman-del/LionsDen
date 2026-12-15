@@ -23,6 +23,13 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 18
+  "Name a Penn State hockey or volleyball player (men's or women's, any era)": [
+    { type: 'wikidata', person: true, max: 600, where: `${atPSU} VALUES ?occ { wd:Q11774891 wd:Q15117302 } ?x wdt:P106 ?occ.` },
+  ],
+  'Name a governor of Pennsylvania (any era)': [
+    { type: 'wikidata', person: true, max: 200, where: `?x wdt:P39 ?pos. ?pos rdfs:label "Governor of Pennsylvania"@en.` },
+  ],
   // Day 17
   'Name a word starting with "Nit"': [{ type: 'prefix', prefix: 'nit' }],
   'Name a TV show set in Pennsylvania': [
