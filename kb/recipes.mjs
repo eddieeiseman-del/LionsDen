@@ -23,6 +23,13 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 22
+  'Name a Pennsylvania state park': [
+    { type: 'wikidata', max: 400, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. ?x wdt:P31 ?k. ?k rdfs:label ?kl. FILTER(LANG(?kl) = "en" && CONTAINS(LCASE(?kl), "state park"))`, keepIf: 'State Park' },
+  ],
+  'Name a Philadelphia Phillies or Pittsburgh Pirates player (any era)': [
+    { type: 'wikidata', person: true, max: 5000, where: `VALUES ?tn { "Philadelphia Phillies"@en "Pittsburgh Pirates"@en } ?t rdfs:label ?tn. ?x wdt:P54 ?t. ?x wdt:P106 wd:Q10871364.` },
+  ],
   // Day 21
   "Name a Penn State women's athlete (any sport, any era)": [
     { type: 'wikidata', person: true, max: 1500, where: `${atPSU} ?x wdt:P21 wd:Q6581072. ?x wdt:P106/wdt:P279* wd:Q2066131.` },
