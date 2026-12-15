@@ -23,6 +23,14 @@ const atPSU = `?x wdt:P69 ${PSU}.`;
 const position = label => `${atPSU} ?x wdt:P413 ?pos. ?pos rdfs:label ?posLabel. FILTER(LANG(?posLabel) = "en" && CONTAINS(LCASE(?posLabel), "${label}"))`;
 
 export const RECIPES = {
+  // Day 21
+  "Name a Penn State women's athlete (any sport, any era)": [
+    { type: 'wikidata', person: true, max: 1500, where: `${atPSU} ?x wdt:P21 wd:Q6581072. ?x wdt:P106/wdt:P279* wd:Q2066131.` },
+  ],
+  'Name a musician or band from Pennsylvania': [
+    { type: 'wikidata', person: true, max: 2500, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P19 ?loc. VALUES ?o { wd:Q488205 wd:Q2252262 wd:Q36834 wd:Q855091 wd:Q15981151 } ?x wdt:P106 ?o. ?x wikibase:sitelinks ?sl. FILTER(?sl >= 8)` },
+    { type: 'wikidata', max: 800, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P740 ?loc. ?x wdt:P31/wdt:P279* wd:Q215380.` },
+  ],
   // Day 20
   'Name an amusement park or water park in Pennsylvania': [
     { type: 'wikidata', max: 300, where: `hint:Query hint:optimizer "None". ?loc wdt:P131* ${PA}. ?x wdt:P131 ?loc. VALUES ?k { wd:Q194195 wd:Q740326 } ?x wdt:P31 ?k.`, exclude: ['Shocktoberfest', 'Central Park'] },
